@@ -3,41 +3,8 @@
 import * as dgram from 'node:dgram';
 import { Buffer } from 'buffer'; // ייבוא מפורש של Buffer
 import * as ping from 'ping';
+import { buildMagicPacket } from './core';
 
-
-/**
- * יוצר את "חבילת הקסם" (Magic Packet) לשליחה.
- * @param {string} mac - כתובת ה-MAC של המחשב היעד, בפורמט כמו '00:1A:2B:3C:4D:5E' או '00-1A-2B-3C-4D-5E'.
- * @returns {Buffer} - חבילת הקסם כ-Buffer.
- * @throws {Error} אם פורמט כתובת ה-MAC אינו תקין.
- */
-function createMagicPacket(mac: string): Buffer {
-  console.log(`[DEBUG] createMagicPacket called with MAC: ${mac}`); // DEBUG LOG
-  // הסרת תווי הפרדה (נקודתיים או מקף) והמרת ה-MAC למחרוזת הקסדצימלית רציפה
-  const cleanMac = mac.replace(/[:\-]/g, '');
-  if (cleanMac.length !== 12 || !/^[0-9a-fA-F]+$/.test(cleanMac)) {
-    console.error('[DEBUG] Invalid MAC format in createMagicPacket.'); // DEBUG LOG
-    throw new Error('פורמט כתובת MAC אינו תקין. הכתובת צריכה להכיל 12 תווים הקסדצימליים.');
-  }
-  console.log('[DEBUG] MAC format validated.'); // DEBUG LOG
-
-  // המרת מחרוזת ה-MAC ההקסדצימלית ל-Buffer
-  const macBuffer = Buffer.from(cleanMac, 'hex');
-  console.log('[DEBUG] MAC address converted to buffer.'); // DEBUG LOG
-
-  // החלק הראשון של חבילת הקסם: 6 בתים של 0xFF
-  const header = Buffer.alloc(6, 0xff);
-  
-  // בניית חבילת הקסם: Header ואחריו 16 חזרות של כתובת ה-MAC
-  let magicPacketParts: Buffer[] = [header];
-  for (let i = 0; i < 16; i++) {
-    magicPacketParts.push(macBuffer);
-  }
-  
-  const finalPacket = Buffer.concat(magicPacketParts);
-  console.log('[DEBUG] Magic packet created successfully.'); // DEBUG LOG
-  return finalPacket;
-}
 
 /**
  * פונקציית Callback לטיפול בתוצאת השליחה.
@@ -65,7 +32,7 @@ export async function sendWakeOnLan(
     try {
       console.log('[DEBUG] Attempting to create magic packet...'); // DEBUG LOG
       // יצירת חבילת הקסם
-      const magicPacket: Buffer = createMagicPacket(macAddress);
+      const magicPacket: Buffer = Buffer.from(buildMagicPacket(macAddress));
       console.log('[DEBUG] Magic packet created. Attempting to create UDP socket...'); // DEBUG LOG
       
       // יצירת סוקט UDP

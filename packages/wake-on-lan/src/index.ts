@@ -1,3 +1,7 @@
+export { buildMagicPacket } from './core';
+export { isAwake, wake } from './node';
+
+// הממשק הישן, עד שהשרתים הישנים יוחלפו.
 export {
   sendWakeOnLan,
   checkPing,
