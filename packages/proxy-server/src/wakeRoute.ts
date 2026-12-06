@@ -202,15 +202,15 @@ export async function handleWakeRequest(c: Context) {
           ...details,
           status: 'timeout',
           message: result.message
-        }, 504);
+        });
       }
 
-      const statusCode = result.status === 'awake' ? 200 : 504;
+      // מסך כבוי הוא תשובה תקינה. Cloudflare מחליף 502/504 בדף שגיאה משלו, והתשובה לא מגיעה ללקוח.
       return c.json({
         ...details,
         status: result.status,
         message: result.message
-      }, statusCode);
+      });
     } catch (error: any) {
       console.error(`[wake:${requestId}] Unexpected error`, error);
       return c.json({

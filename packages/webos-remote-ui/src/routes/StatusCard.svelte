@@ -4,6 +4,9 @@
   import Icon from './Icon.svelte';
 
   const busy = $derived(['checking', 'connecting', 'waking'].includes(remote.phase));
+  const stopped = $derived(remote.phase === 'off' || remote.phase === 'error');
+  /** אפשר להדליק גם תוך כדי החיפוש, בלי לחכות לסופו. */
+  const canWake = $derived(stopped || remote.phase === 'checking' || remote.phase === 'connecting');
   const hint = $derived(
     { waking: t.wakingHint, prompt: t.promptHint, error: remote.errorText }[remote.phase as string] ?? ''
   );
@@ -21,10 +24,12 @@
     {#if busy}<span class="spinner"></span>{/if}
     <h2>{t.status[remote.phase]}</h2>
     {#if hint}<p>{hint}</p>{/if}
-    {#if remote.phase === 'off' || remote.phase === 'error'}
+    {#if canWake}
       <button type="button" class="key primary wake" onclick={() => remote.wake()}>
         <Icon name="power" size={28} />{t.turnOn}
       </button>
+    {/if}
+    {#if stopped}
       <button type="button" class="key" onclick={() => remote.start()}>{t.retry}</button>
     {/if}
   {/if}

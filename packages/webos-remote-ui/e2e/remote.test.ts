@@ -6,7 +6,7 @@ const living = (page: Page) => page.getByRole('button', { name: 'טורקיז ס
 const connected = (page: Page) => expect(page.getByText('מחובר', { exact: true })).toBeVisible();
 
 test.beforeEach(async ({ page }) => {
-  await mock(page, { on: true, reject: false, prompt: false, volume: 12, muted: false, log: [] });
+  await mock(page, { on: true, checkDelay: 0, reject: false, prompt: false, volume: 12, muted: false, log: [] });
   await page.goto('./');
 });
 
@@ -75,6 +75,18 @@ for (const [name, target] of [['טורקיז סלון', '10.0.0.255'], ['גלי�
     expect(await log(page)).toContain(`wake ${target}`);
   });
 }
+
+test('אפשר להדליק כבר בזמן החיפוש', async ({ page }) => {
+  await mock(page, { on: false, checkDelay: 3000 });
+  await living(page).click();
+  await expect(page.getByText('בודק אם המסך דולק')).toBeVisible();
+  await page.getByRole('button', { name: 'הדלקת המסך' }).click();
+  await connected(page);
+  // תוצאת החיפוש שבוטל מגיעה אחרי החיבור, ולא משנה אותו.
+  await page.waitForTimeout(3000);
+  await connected(page);
+  expect((await log(page)).filter((line) => line.startsWith('register'))).toHaveLength(1);
+});
 
 test('מסך כבוי לא מציג שלט', async ({ page }) => {
   await mock(page, { on: false });

@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 
 const build = join(import.meta.dir, '..', 'build');
-const tv = { on: true, reject: false, prompt: false, volume: 12, muted: false, log: [] as string[] };
+const tv = { on: true, checkDelay: 0, reject: false, prompt: false, volume: 12, muted: false, log: [] as string[] };
 const sockets = new Set<Bun.ServerWebSocket<{ target: string }>>();
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#24566b"/><circle cx="700" cy="150" r="70" fill="#f2c14e"/><path d="M0 420l260-190 210 150 170-110 320 220v50H0z" fill="#12313d"/></svg>`;
@@ -36,7 +36,7 @@ Bun.serve<{ target: string }, never>({
         tv.log.push(`wake ${body.broadcast ?? 'default'}`);
         await Bun.sleep(400);
         tv.on = true;
-      }
+      } else await Bun.sleep(tv.checkDelay);
       return Response.json({ status: tv.on ? 'awake' : 'offline' });
     }
     if (url.pathname === '/proxy') return new Response(svg, { headers: { 'content-type': 'image/svg+xml' } });
