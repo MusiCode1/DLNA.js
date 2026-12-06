@@ -1,5 +1,3 @@
-export type ConnectionMode = 'manual' | 'list';
-
 const MAC_REGEX = /^([0-9A-Fa-f]{2}([-:])){5}([0-9A-Fa-f]{2})$/;
 const IPV4_REGEX = /^(?:\d{1,3}\.){3}\d{1,3}$/;
 

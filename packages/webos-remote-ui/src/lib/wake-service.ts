@@ -1,4 +1,4 @@
-import { resolveProxyPath } from '$utils/env';
+import { resolveProxyPath } from './env';
 
 export type PowerStatus = 'unknown' | 'checking' | 'waking' | 'awake' | 'offline' | 'error';
 
