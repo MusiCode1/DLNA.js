@@ -1,4 +1,4 @@
-import { resolveProxyPath } from '$utils/env';
+import { resolveProxyPath } from './env';
 
 export type PowerStatus = 'unknown' | 'checking' | 'waking' | 'awake' | 'offline' | 'error';
 
@@ -65,11 +65,12 @@ export class WakeService {
     }
   }
 
-  async wake(ipAddress: string, macAddress: string): Promise<WakeResult> {
+  async wake(ipAddress: string, macAddress: string, broadcast?: string): Promise<WakeResult> {
     try {
       const body = await this.sendWakeRequest({
         ipAddress,
         macAddress,
+        broadcast,
         waitBeforePingSeconds: 5,
         pingTotalTimeoutSeconds: 45,
         pingIntervalSeconds: 3,
