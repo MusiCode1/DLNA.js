@@ -49,6 +49,23 @@ for await (const device of discover()) {
 
 המסך מוריד את הקובץ בעצמו, ולכן הכתובת צריכה להיות נגישה ממנו. רוב המסכים מקבלים רק `http:`, ולא `https:`.
 
+## שרת הדגמה
+
+עמוד קטן שמוצא את הנגנים ואת שרתי המדיה ברשת, ומנגן מאחד על השני:
+
+</div>
+
+```bash
+git clone https://github.com/MusiCode1/DLNA.js.git
+cd DLNA.js
+npm install
+npm run demo
+```
+
+<div dir="rtl">
+
+פותחים בדפדפן את http://localhost:3000. הקוד נמצא ב־[examples/demo](https://github.com/MusiCode1/DLNA.js/tree/main/examples/demo).
+
 ## עיון בשרת מדיה
 
 </div>

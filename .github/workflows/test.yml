@@ -1,0 +1,30 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: The packed package works in an empty folder
+        shell: bash
+        run: |
+          file="$PWD/$(npm pack --silent --ignore-scripts)"
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try" && npm init -y > /dev/null && npm install "$file"
+          node --input-type=module -e "import { discover } from 'dlna.js'; import { stepQueue } from 'dlna.js/core'; if (!discover || !stepQueue) process.exit(1)"
+          node -e "if (!require('dlna.js').discover) process.exit(1)"

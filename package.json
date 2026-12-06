@@ -22,6 +22,7 @@
   "scripts": {
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
     "test": "bun test",
+    "demo": "npm run build && node examples/demo/server.mjs",
     "prepublishOnly": "npm run build"
   },
   "files": [
@@ -48,13 +49,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tzlev-2/DLNA.js.git",
-    "directory": "packages/dlna-core"
+    "url": "git+https://github.com/MusiCode1/DLNA.js.git"
   },
   "bugs": {
-    "url": "https://github.com/tzlev-2/DLNA.js/issues"
+    "url": "https://github.com/MusiCode1/DLNA.js/issues"
   },
-  "homepage": "https://github.com/tzlev-2/DLNA.js/tree/main/packages/dlna-core#readme",
+  "homepage": "https://github.com/MusiCode1/DLNA.js#readme",
   "devDependencies": {
     "@types/node": "^22",
     "@types/bun": "^1.2.14",

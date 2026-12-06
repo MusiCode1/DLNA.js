@@ -35,6 +35,19 @@ for await (const device of discover()) {
 
 The TV fetches the file itself, so the address must be one the TV can reach. Most players accept `http:` only, not `https:`.
 
+## Try the demo
+
+A small web page that finds your players and media servers, and plays from one on the other:
+
+```bash
+git clone https://github.com/MusiCode1/DLNA.js.git
+cd DLNA.js
+npm install
+npm run demo
+```
+
+Then open http://localhost:3000. The code is in [examples/demo](https://github.com/MusiCode1/DLNA.js/tree/main/examples/demo).
+
 ## Browse a media server
 
 ```js
