@@ -8,15 +8,15 @@
 </script>
 
 <nav aria-label={t.pickTv}>
-  {#each remote.tvs as tv (tv.name)}
-    <button type="button" aria-pressed={remote.selected?.name === tv.name} onclick={() => remote.select(tv)}>
+  {#each remote.tvs as tv (tv.id)}
+    <button type="button" aria-pressed={remote.selected?.id === tv.id} onclick={() => remote.select(tv)}>
       {tvLabel(tv.name)}
     </button>
   {/each}
   <button
     type="button"
     class="more"
-    aria-pressed={remote.selected?.name === MANUAL_NAME}
+    aria-pressed={remote.selected?.id === MANUAL_NAME}
     aria-label={t.manual}
     title={t.manual}
     onclick={onmanual}><Icon name="more" /></button
@@ -26,6 +26,7 @@
 <style>
   nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
   }
 

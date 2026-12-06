@@ -18,6 +18,7 @@ class Rejected extends Error {}
 
 class RemoteState {
   tvs = $state<Tv[]>([]);
+  music = $state(false);
   listFailed = $state(false);
   selected = $state<Tv | null>(null);
   phase = $state<Phase>('idle');
@@ -36,19 +37,26 @@ class RemoteState {
   async loadList() {
     this.listFailed = false;
     try {
-      this.tvs = await fetchTvList();
+      await this.refreshList();
     } catch {
       this.listFailed = true;
     }
     if (this.selected) return;
     const last = loadLastTv();
     if (!last) return;
-    const tv = last.name === MANUAL_NAME ? last : this.tvs.find((item) => item.name === last.name);
+    const tv = last.id === MANUAL_NAME ? last : this.tvs.find((item) => item.id === last.id);
     if (tv) this.select(tv);
   }
 
+  /** נגני DLNA מצטרפים לרשימה ויוצאים ממנה תוך כדי. */
+  async refreshList() {
+    const list = await fetchTvList();
+    this.music = list.music;
+    if (JSON.stringify(list.tvs) !== JSON.stringify(this.tvs)) this.tvs = list.tvs;
+  }
+
   select(tv: Tv) {
-    if (this.selected?.ip === tv.ip && (this.phase === 'connected' || this.phase === 'waking')) return;
+    if (this.selected?.id === tv.id && this.selected.ip === tv.ip && (this.phase === 'connected' || this.phase === 'waking')) return;
     this.selected = tv;
     saveLastTv(tv);
     void this.start();
@@ -58,6 +66,10 @@ class RemoteState {
   async start() {
     const tv = this.selected;
     if (!tv) return;
+    if (tv.dlnaOnly) {
+      this.#reset('idle');
+      return;
+    }
     const run = this.#reset('checking');
     if (isValidMac(tv.mac)) {
       const power = await wakeService.checkPower(tv.ip, tv.mac);

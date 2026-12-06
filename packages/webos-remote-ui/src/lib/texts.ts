@@ -75,6 +75,47 @@ export const t = {
   messageSend: 'הצגה על המסך',
   messageSent: 'ההודעה נשלחה למסך.',
 
+  tabs: 'מה להציג',
+  tabRemote: 'שלט',
+  tabMusic: 'שירים',
+  tabQueue: 'תור',
+
+  servers: 'מקורות',
+  noServers: 'לא נמצא שרת מדיה ברשת.',
+  mediaFailed: 'הרשימה לא נטענה.',
+  mediaLoading: 'טוען',
+  mediaEmpty: 'התיקייה ריקה.',
+  filter: 'חיפוש בתיקייה',
+  filterEmpty: 'לא נמצא.',
+  playAll: 'ניגון הכול',
+  addToQueue: 'הוספה לתור',
+  added: 'נוסף לתור.',
+  commandFailed: 'הפעולה לא הצליחה. נסו שוב.',
+
+  queueEmpty: 'התור ריק. בוחרים שיר בלשונית "שירים".',
+  queueClear: 'ניקוי התור',
+  moveUp: 'הזזה למעלה',
+  moveDown: 'הזזה למטה',
+  remove: 'הסרה',
+
+  nowPlaying: 'מתנגן עכשיו',
+  next: 'הבא',
+  previous: 'הקודם',
+  stop: 'עצירה',
+  seek: 'מיקום בשיר',
+  stage: {
+    checking: 'בודק אם המסך דולק',
+    waking: 'מדליק את המסך',
+    finding: 'מחכה שהמסך יהיה מוכן',
+    starting: 'מתחיל לנגן'
+  } as Record<string, string>,
+  failure: {
+    cannotWake: 'המסך כבוי, ואי אפשר להדליק אותו מרחוק.',
+    noWake: 'המסך לא נדלק.',
+    noPlayer: 'המסך דולק, אבל לא מקבל ניגון.',
+    refused: 'המסך לא הצליח לנגן את השיר.'
+  } as Record<string, string>,
+
   manual: 'מסך אחר',
   manualIp: 'כתובת IP',
   manualMac: 'כתובת MAC (להדלקה מרחוק)',

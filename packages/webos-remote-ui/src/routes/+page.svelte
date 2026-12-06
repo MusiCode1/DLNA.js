@@ -1,12 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { music } from '$lib/music.svelte';
   import { remote } from '$lib/remote.svelte';
   import { t } from '$lib/texts';
+  import { MANUAL_NAME } from '$lib/tv-list';
   import Icon from './Icon.svelte';
   import KeyboardSheet from './KeyboardSheet.svelte';
   import ManualSheet from './ManualSheet.svelte';
+  import MediaBrowser from './MediaBrowser.svelte';
   import MessageSheet from './MessageSheet.svelte';
+  import NowPlaying from './NowPlaying.svelte';
   import PowerOffSheet from './PowerOffSheet.svelte';
+  import QueueView from './QueueView.svelte';
   import RemotePad from './RemotePad.svelte';
   import ScreenView from './ScreenView.svelte';
   import StatusCard from './StatusCard.svelte';
@@ -15,11 +20,38 @@
   let sheet = $state<'keyboard' | 'message' | 'manual' | 'off' | null>(null);
   let showScreen = $state(false);
   const connected = $derived(remote.phase === 'connected');
+  const musicTv = $derived(remote.music && remote.selected && remote.selected.id !== MANUAL_NAME ? remote.selected.id : null);
+  type Tab = 'remote' | 'music' | 'queue';
+  const labels: Record<Tab, string> = { remote: t.tabRemote, music: t.tabMusic, queue: t.tabQueue };
+  const order: Tab[] = ['remote', 'music', 'queue'];
+  let chosen = $state<Tab>('remote');
+  const noRemote = $derived(!!remote.selected?.dlnaOnly);
+  const tab = $derived.by((): Tab => {
+    if (!musicTv) return 'remote';
+    return noRemote && chosen === 'remote' ? 'music' : chosen;
+  });
+
+  $effect(() => music.follow(musicTv));
+
+  // המסך נדלק בשביל שיר, ולכן גם השלט יכול להתחבר.
+  let lastStage = '';
+  $effect(() => {
+    const { stage } = music.player;
+    if (stage === 'done' && lastStage === 'starting' && (remote.phase === 'off' || remote.phase === 'error')) void remote.start();
+    lastStage = stage;
+  });
+
   const close = () => (sheet = null);
 
   onMount(() => {
     void remote.loadList();
-    return () => remote.stop();
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') void remote.refreshList().catch(() => {});
+    }, 15_000);
+    return () => {
+      clearInterval(timer);
+      remote.stop();
+    };
   });
 
   function onvisibilitychange() {
@@ -29,11 +61,22 @@
 
 <svelte:document {onvisibilitychange} />
 
-<main class:wide={connected && showScreen}>
+<main class:wide={tab === 'remote' && connected && showScreen} class:playing={music.visible}>
   <header>
     <h1>{t.title}</h1>
     <TvPicker onmanual={() => (sheet = 'manual')} />
-    {#if connected}
+    {#if musicTv}
+      <div class="tabs" role="group" aria-label={t.tabs}>
+        {#each order as id (id)}
+          {#if id !== 'remote' || !noRemote}
+            <button type="button" aria-pressed={tab === id} onclick={() => (chosen = id)}>
+              {labels[id]}{id === 'queue' && music.player.entries.length ? ` (${music.player.entries.length})` : ''}
+            </button>
+          {/if}
+        {/each}
+      </div>
+    {/if}
+    {#if connected && tab === 'remote'}
       <div class="bar">
         <span class="status">{t.status.connected}</span>
         <button type="button" class="leave" onclick={() => remote.disconnect()}>{t.disconnect}</button>
@@ -42,7 +85,11 @@
     {/if}
   </header>
 
-  {#if connected}
+  {#if tab === 'music'}
+    <MediaBrowser />
+  {:else if tab === 'queue'}
+    <QueueView />
+  {:else if connected}
     {#if showScreen}
       <div class="screen"><ScreenView /></div>
     {/if}
@@ -71,7 +118,9 @@
   <ManualSheet onclose={close} />
 {/if}
 
-<div class="notice" role="status">
+{#if musicTv}<NowPlaying />{/if}
+
+<div class="notice" class:raised={music.visible} role="status">
   {#if remote.notice}<p>{remote.notice}</p>{/if}
 </div>
 
@@ -84,6 +133,30 @@
     min-block-size: 100dvh;
     margin-inline: auto;
     padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  main.playing {
+    padding-block-end: calc(9.5rem + env(safe-area-inset-bottom));
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+
+  .tabs button {
+    flex: 1;
+    min-block-size: 2.75rem;
+    border-radius: 0.8rem;
+    background: transparent;
+  }
+
+  .tabs button[aria-pressed='true'] {
+    background: var(--key-down);
+    font-weight: 600;
   }
 
   h1 {
@@ -192,6 +265,10 @@
     display: grid;
     justify-items: center;
     pointer-events: none;
+  }
+
+  .notice.raised {
+    inset-block-end: calc(9rem + env(safe-area-inset-bottom));
   }
 
   .notice p {

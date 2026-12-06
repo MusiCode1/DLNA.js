@@ -2,7 +2,8 @@
 import { join } from 'node:path';
 
 const build = join(import.meta.dir, '..', 'build');
-const tv = { on: true, checkDelay: 0, reject: false, prompt: false, volume: 12, muted: false, log: [] as string[] };
+const tv = { on: true, stage: 'idle', player: null as null | { entries: number[]; current: number; phase: string }, checkDelay: 0, reject: false, prompt: false, volume: 12, muted: false, log: [] as string[] };
+const songs = ['לכה דודי', 'שלום עליכם', 'מנוחה ושמחה', 'יום זה לישראל'];
 const sockets = new Set<Bun.ServerWebSocket<{ target: string }>>();
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#24566b"/><circle cx="700" cy="150" r="70" fill="#f2c14e"/><path d="M0 420l260-190 210 150 170-110 320 220v50H0z" fill="#12313d"/></svg>`;
@@ -14,6 +15,7 @@ const list = [
 
 Bun.serve<{ target: string }, never>({
   port: Number(process.env.PORT ?? 4180),
+  idleTimeout: 60,
   async fetch(request, server) {
     const url = new URL(request.url);
     if (url.pathname === '/mock') {
@@ -40,7 +42,61 @@ Bun.serve<{ target: string }, never>({
       return Response.json({ status: tv.on ? 'awake' : 'offline' });
     }
     if (url.pathname === '/proxy') return new Response(svg, { headers: { 'content-type': 'image/svg+xml' } });
-    if (url.pathname === '/v2/tv-list.json') return Response.json(list);
+    if (url.pathname === '/api/tvs') {
+      const tvs = list.map(({ 'client-key': _, ...item }) => ({ id: item.name, ...item }));
+      return Response.json({ music: true, remote: true, tvs: [...tvs, { id: 'uuid:kodi', name: 'Kodi', ip: '10.0.0.50', dlnaOnly: true }] });
+    }
+    if (url.pathname === '/api/media') return Response.json([{ id: 'nas', name: 'סרטונים' }]);
+    if (url.pathname === '/api/media/nas/items') {
+      if (url.searchParams.get('folder') === '0') return Response.json([{ id: 'f', title: 'שירי שבת', kind: 'folder', playable: false }]);
+      return Response.json(songs.map((title, i) => ({ id: `s${i}`, title, kind: 'video', duration: 200, playable: true })));
+    }
+    if (url.pathname.endsWith('/events')) {
+      let timer: ReturnType<typeof setInterval>;
+      const stream = new ReadableStream({
+        start(controller) {
+          let sent = '';
+          timer = setInterval(() => {
+            const entries = tv.player?.entries ?? [];
+            const view = JSON.stringify({
+              stage: tv.stage, phase: tv.player?.phase ?? 'idle', current: tv.player?.current ?? null, position: 42, duration: 200,
+              entries: entries.map((i) => ({ key: i, title: songs[i], duration: 200 })), ...(tv.stage === 'failed' && { failure: 'noWake' })
+            });
+            if (view !== sent) controller.enqueue(`data: ${(sent = view)}\n\n`);
+          }, 30);
+        },
+        cancel: () => clearInterval(timer)
+      });
+      return new Response(stream, { headers: { 'content-type': 'text/event-stream' } });
+    }
+    if (url.pathname.startsWith('/api/players/')) {
+      const body = (await request.json()) as { action: string; item?: string; key?: number; to?: number };
+      tv.log.push(`${decodeURIComponent(url.pathname.split('/').at(-1)!)} ${body.action} ${body.item ?? body.key ?? ''}`.trim());
+      const index = Number(body.item?.slice(1) ?? 0);
+      if (body.action === 'play') {
+        if (!tv.on && !url.pathname.includes('kodi')) {
+          tv.stage = 'waking';
+          await Bun.sleep(600);
+          tv.on = true;
+          tv.stage = 'starting';
+          await Bun.sleep(200);
+        }
+        tv.stage = 'done';
+        tv.player = { entries: songs.map((_, i) => i), current: index, phase: 'playing' };
+      } else if (tv.player) {
+        if (body.action === 'pause') tv.player.phase = 'paused';
+        if (body.action === 'resume') tv.player.phase = 'playing';
+        if (body.action === 'next') tv.player.current++;
+        if (body.action === 'jump') tv.player.current = body.key!;
+        if (body.action === 'stop') tv.player.phase = 'idle';
+        if (body.action === 'remove') tv.player.entries = tv.player.entries.filter((key) => key !== body.key);
+        if (body.action === 'move') {
+          const rest = tv.player.entries.filter((key) => key !== body.key);
+          tv.player.entries = rest.toSpliced(body.to!, 0, body.key!);
+        }
+      }
+      return Response.json({ ok: true });
+    }
     if (url.pathname.startsWith('/v2/')) {
       const file = Bun.file(join(build, url.pathname.slice(4) || 'index.html'));
       if (await file.exists()) return new Response(file);
@@ -70,7 +126,8 @@ Bun.serve<{ target: string }, never>({
         ws.send(raw);
       };
       if (message.type === 'register') {
-        tv.log.push(`register ${message.payload['client-key']}`);
+        // המפתח נמצא בשרת.
+        tv.log.push(`register ${message.payload['client-key'] ?? list.find((item) => ws.data.target.includes(item.ip))?.['client-key']}`);
         if (tv.reject) return reply({ type: 'error', error: '403 rejected' });
         const registered = () => reply({ type: 'registered', payload: { 'client-key': message.payload['client-key'] ?? 'new' } });
         if (!tv.prompt) return registered();

@@ -6,7 +6,7 @@ const living = (page: Page) => page.getByRole('button', { name: 'טורקיז ס
 const connected = (page: Page) => expect(page.getByText('מחובר', { exact: true })).toBeVisible();
 
 test.beforeEach(async ({ page }) => {
-  await mock(page, { on: true, checkDelay: 0, reject: false, prompt: false, volume: 12, muted: false, log: [] });
+  await mock(page, { on: true, stage: 'idle', player: null, checkDelay: 0, reject: false, prompt: false, volume: 12, muted: false, log: [] });
   await page.goto('./');
 });
 
@@ -161,3 +161,80 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }]) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+const openSongs = async (page: Page) => {
+  await page.getByRole('button', { name: 'שירים', exact: true }).click();
+  await page.getByRole('button', { name: 'שירי שבת' }).click();
+  await expect(page.getByRole('button', { name: /^לכה דודי/ })).toBeVisible();
+};
+const bar = (page: Page) => page.getByRole('complementary', { name: 'מתנגן עכשיו' });
+
+test('שיר במסך כבוי: נדלק, מתנגן, והחצים עובדים באותו דף', async ({ page }) => {
+  await mock(page, { on: false });
+  await living(page).click();
+  await expect(page.getByText('המסך כבוי')).toBeVisible();
+  await openSongs(page);
+  await page.getByRole('button', { name: /^שלום עליכם/ }).click();
+  await expect(bar(page)).toContainText('מדליק את המסך');
+  await expect(bar(page)).toContainText('שלום עליכם');
+  expect(await log(page)).toContain('Turciz-Living-Room play s1');
+  await page.getByRole('button', { name: 'שלט', exact: true }).click();
+  await connected(page);
+  await mock(page, { log: [] });
+  await page.getByRole('button', { name: 'אישור' }).click();
+  await expect.poll(() => log(page)).toContain('ENTER');
+  await expect(bar(page)).toContainText('שלום עליכם');
+});
+
+test('פס הניגון והתור', async ({ page }) => {
+  await living(page).click();
+  await connected(page);
+  await openSongs(page);
+  await page.getByRole('button', { name: 'ניגון הכול' }).click();
+  await expect(bar(page)).toContainText('לכה דודי');
+  await bar(page).getByRole('button', { name: 'השהיה' }).click();
+  await bar(page).getByRole('button', { name: 'ניגון' }).click();
+  await bar(page).getByRole('button', { name: 'הבא' }).click();
+  await expect(bar(page)).toContainText('שלום עליכם');
+  await page.getByRole('button', { name: /^תור/ }).click();
+  await page.getByRole('button', { name: 'הזזה למעלה: יום זה לישראל' }).click();
+  await page.getByRole('button', { name: 'הסרה: לכה דודי' }).click();
+  await expect(page.locator('ol bdi')).toHaveText(['שלום עליכם', 'יום זה לישראל', 'מנוחה ושמחה']);
+  await page.locator('ol').getByRole('button', { name: /^מנוחה ושמחה/ }).click();
+  await expect(bar(page)).toContainText('מנוחה ושמחה');
+  await bar(page).getByRole('button', { name: 'עצירה' }).click();
+  await expect(bar(page)).toHaveCount(0);
+});
+
+test('הוספה לתור וחיפוש המסך שנכשל', async ({ page }) => {
+  await living(page).click();
+  await openSongs(page);
+  await page.getByRole('button', { name: 'הוספה לתור: לכה דודי' }).click();
+  await expect(page.getByText('נוסף לתור.')).toBeVisible();
+  await mock(page, { stage: 'failed' });
+  await expect(page.getByText('המסך לא נדלק.')).toBeVisible();
+  await bar(page).getByRole('button', { name: 'סגירה' }).click();
+  await expect(bar(page)).toHaveCount(0);
+});
+
+test('נגן שאינו מסך LG: שירים בלי שלט', async ({ page }) => {
+  await page.getByRole('button', { name: 'Kodi' }).click();
+  await expect(page.getByRole('button', { name: 'שלט', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'שירי שבת' }).click();
+  await page.getByRole('button', { name: /^לכה דודי/ }).click();
+  await expect(bar(page)).toContainText('לכה דודי');
+  expect(await log(page)).toEqual(['uuid:kodi play s0']);
+});
+
+test('ממשק השירים נכנס לרוחב 360', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await living(page).click();
+  await openSongs(page);
+  await page.getByRole('button', { name: 'ניגון הכול' }).click();
+  await expect(bar(page)).toContainText('לכה דודי');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  for (const tab of ['שירים', 'תור', 'שלט']) {
+    await page.getByRole('button', { name: new RegExp(`^${tab}`) }).first().click();
+    await page.screenshot({ path: `${process.env.SHOTS ?? 'test-results'}/${{ שירים: 'songs', תור: 'queue', שלט: 'remote' }[tab]}.png` });
+  }
+});

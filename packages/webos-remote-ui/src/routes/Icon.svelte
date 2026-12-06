@@ -18,6 +18,12 @@
     screen: 'M3 5h18v11H3zM9 20h6M12 16v4',
     keyboard: 'M2.5 6h19v12h-19zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8',
     message: 'M4 5h16v11H10l-4 4v-4H4z',
+    next: 'M6 6v12l8-6zM18 6v12',
+    previous: 'M18 6v12l-8-6zM6 6v12',
+    stop: 'M7 7h10v10H7z',
+    folder: 'M3 6h6l2 2.5h10V19H3z',
+    music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+    close: 'M6 6l12 12M18 6L6 18',
     more: 'M5 12h.01M12 12h.01M19 12h.01'
   };
   export type IconName = keyof typeof paths;

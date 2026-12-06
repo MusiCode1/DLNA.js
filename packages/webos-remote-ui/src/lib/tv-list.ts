@@ -1,12 +1,17 @@
+import { STORED_KEY } from 'lg-webos-remote';
+import { resolveProxyPath } from './env';
 import { normalizeMac } from './network';
 
 export interface Tv {
+  id: string;
   name: string;
   ip: string;
   mac?: string;
   /** הכתובת שאליה השרת שולח את פקודת ההדלקה. */
   wolBroadcast?: string;
   key?: string;
+  /** נגן DLNA שאינו מסך LG: אפשר לנגן בו, אבל אין לו שלט. */
+  dlnaOnly?: boolean;
 }
 
 const LAST_TV = 'webos-remote-ui:last-tv';
@@ -29,37 +34,48 @@ function write(name: string, value: unknown) {
   }
 }
 
-export async function fetchTvList(): Promise<Tv[]> {
-  const response = await fetch('./tv-list.json', { cache: 'no-store' });
-  if (!response.ok) throw new Error(`tv-list ${response.status}`);
-  const items = (await response.json()) as Array<Record<string, string>>;
-  return items.map((item) => ({
-    name: item.name,
-    ip: item.ip.trim(),
-    mac: item['mac-address'] ? normalizeMac(item['mac-address']) : undefined,
-    wolBroadcast: item['wol_broadcast']?.trim() || undefined,
-    key: item['client-key'] ?? item['secert-key']
-  }));
+export interface TvList {
+  tvs: Tv[];
+  /** האם השרת יודע לנגן ב־DLNA. */
+  music: boolean;
+}
+
+export async function fetchTvList(): Promise<TvList> {
+  const response = await fetch(resolveProxyPath('/api/tvs'), { cache: 'no-store' });
+  if (!response.ok) throw new Error(`tvs ${response.status}`);
+  const { tvs, music } = (await response.json()) as { tvs: Array<Record<string, string> & { dlnaOnly?: boolean }>; music: boolean };
+  return {
+    music,
+    tvs: tvs.map((item) => ({
+      id: item.id,
+      name: item.name,
+      ip: item.ip,
+      mac: item['mac-address'] ? normalizeMac(item['mac-address']) : undefined,
+      wolBroadcast: item.wol_broadcast?.trim() || undefined,
+      dlnaOnly: item.dlnaOnly
+    }))
+  };
 }
 
 export const loadLastTv = () => read<Tv>(LAST_TV);
 
-/** מסך מהרשימה נשמר בשם בלבד, כדי שמפתח שהתעדכן בשרת ייכנס לתוקף. */
+/** מסך מהרשימה נשמר במזהה בלבד, כדי ששינוי בשרת ייכנס לתוקף. */
 export function saveLastTv(tv: Tv) {
-  write(LAST_TV, tv.name === MANUAL_NAME ? tv : { name: tv.name });
+  write(LAST_TV, tv.id === MANUAL_NAME ? tv : { id: tv.id });
 }
 
 export const clearLastTv = () => write(LAST_TV, null);
 
 type PairedKeys = Record<string, { listKey: string; key: string }>;
 
-/** מפתח שהתקבל באישור על המסך גובר רק כל עוד המפתח שברשימה לא השתנה. */
+/** המפתחות של המסכים שברשימה נמצאים בשרת. כאן רק מפתח של מסך שהוזן ידנית. */
 export function effectiveKey(tv: Tv): string | undefined {
+  if (tv.id !== MANUAL_NAME) return undefined;
   const paired = read<PairedKeys>(PAIRED_KEYS)?.[tv.ip];
   return paired && paired.listKey === (tv.key ?? '') ? paired.key : tv.key;
 }
 
 export function savePairedKey(tv: Tv, key: string) {
-  if (key === tv.key) return;
+  if (tv.id !== MANUAL_NAME || key === tv.key || key === STORED_KEY) return;
   write(PAIRED_KEYS, { ...read<PairedKeys>(PAIRED_KEYS), [tv.ip]: { listKey: tv.key ?? '', key } });
 }

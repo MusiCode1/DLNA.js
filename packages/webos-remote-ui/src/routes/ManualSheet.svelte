@@ -7,7 +7,7 @@
 
   let { onclose }: { onclose: () => void } = $props();
 
-  const current = remote.selected?.name === MANUAL_NAME ? remote.selected : null;
+  const current = remote.selected?.id === MANUAL_NAME ? remote.selected : null;
   let ip = $state(current?.ip ?? '');
   let mac = $state(current?.mac ?? '');
   let key = $state(current?.key ?? '');
@@ -19,7 +19,7 @@
     const normalized = normalizeMac(mac.trim());
     error = !isValidIp(address) ? t.manualIpBad : mac.trim() && !isValidMac(normalized) ? t.manualMacBad : '';
     if (error) return;
-    remote.select({ name: MANUAL_NAME, ip: address, mac: mac.trim() ? normalized : undefined, key: key.trim() || undefined });
+    remote.select({ id: MANUAL_NAME, name: MANUAL_NAME, ip: address, mac: mac.trim() ? normalized : undefined, key: key.trim() || undefined });
     onclose();
   }
 </script>
