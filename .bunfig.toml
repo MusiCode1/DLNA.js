@@ -1,3 +1,0 @@
-[install]
-linkWorkspacePackages = true
-linker = "isolated"
