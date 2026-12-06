@@ -9,7 +9,7 @@ import {
 import { getActiveDevices } from './deviceManager';
 // נניח שהטיפוסים DidlLiteObject ו-Resource מיוצאים גם הם מ-dlna.js
 // אם לא, נצטרך להתאים את הנתיב ל: import type { DidlLiteObject, Resource } from '@dlna-vision/dlna-core/src/types';
-import type { ServiceDescription, DidlLiteObject, Resource } from "dlna.js";
+import type { ServiceDescription, DidlLiteObject, Resource } from "dlna-legacy";
 import type { ApiDevice } from './types';
 
 
