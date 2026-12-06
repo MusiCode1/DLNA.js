@@ -36,6 +36,7 @@
     {#if connected}
       <div class="bar">
         <span class="status">{t.status.connected}</span>
+        <button type="button" class="leave" onclick={() => remote.disconnect()}>{t.disconnect}</button>
         <button type="button" class="off" onclick={() => (sheet = 'off')}><Icon name="power" size={20} />{t.turnOff}</button>
       </div>
     {/if}
@@ -102,11 +103,11 @@
   .bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
   }
 
   .status {
     display: flex;
+    margin-inline-end: auto;
     align-items: center;
     gap: 0.5rem;
     color: var(--soft);
@@ -120,6 +121,7 @@
     background: var(--accent);
   }
 
+  .leave,
   .off {
     display: flex;
     align-items: center;
@@ -128,10 +130,18 @@
     padding: 0 0.9rem;
     border-radius: 0.9rem;
     background: transparent;
-    color: var(--danger);
     font-weight: 600;
   }
 
+  .leave {
+    color: var(--ink);
+  }
+
+  .off {
+    color: var(--danger);
+  }
+
+  .leave:active,
   .off:active {
     background: var(--key-down);
   }

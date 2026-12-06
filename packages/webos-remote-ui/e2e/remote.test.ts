@@ -107,6 +107,21 @@ test('הקלדה נשלחת פעם אחת', async ({ page }) => {
   await expect.poll(() => log(page)).toEqual(['שלום']);
 });
 
+test('התנתקות משאירה את המסך דולק, ורענון לא מתחבר שוב', async ({ page }) => {
+  await living(page).click();
+  await connected(page);
+  await mock(page, { log: [] });
+  await page.getByRole('button', { name: 'התנתקות' }).click();
+  await expect(page.getByText('איזה מסך להפעיל?')).toBeVisible();
+  await expect(living(page)).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await expect(living(page)).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(await log(page)).toEqual([]);
+  await living(page).click();
+  await connected(page);
+});
+
 test('מעבר בין מסכים מתנתק מהקודם', async ({ page }) => {
   await living(page).click();
   await connected(page);

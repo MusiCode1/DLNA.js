@@ -46,6 +46,8 @@ export function saveLastTv(tv: Tv) {
   write(LAST_TV, tv.name === MANUAL_NAME ? tv : { name: tv.name });
 }
 
+export const clearLastTv = () => write(LAST_TV, null);
+
 type PairedKeys = Record<string, { listKey: string; key: string }>;
 
 /** מפתח שהתקבל באישור על המסך גובר רק כל עוד המפתח שברשימה לא השתנה. */

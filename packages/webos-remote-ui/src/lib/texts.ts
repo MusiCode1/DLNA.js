@@ -36,6 +36,7 @@ export const t = {
 
   turnOn: 'הדלקת המסך',
   turnOff: 'כיבוי',
+  disconnect: 'התנתקות',
   turnOffAsk: 'לכבות את המסך?',
   cancel: 'ביטול',
   close: 'סגירה',

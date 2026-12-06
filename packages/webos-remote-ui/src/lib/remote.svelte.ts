@@ -2,7 +2,7 @@ import { WebOSRemote } from 'lg-webos-remote';
 import { resolveProxyPath, resolveWebSocketUrl } from './env';
 import { isValidMac } from './network';
 import { t } from './texts';
-import { effectiveKey, fetchTvList, loadLastTv, MANUAL_NAME, savePairedKey, saveLastTv, type Tv } from './tv-list';
+import { clearLastTv, effectiveKey, fetchTvList, loadLastTv, MANUAL_NAME, savePairedKey, saveLastTv, type Tv } from './tv-list';
 import { wakeService } from './wake-service';
 
 export type Phase = keyof typeof t.status;
@@ -155,6 +155,13 @@ class RemoteState {
   resume() {
     if (this.phase === 'connected') void this.#refreshVolume();
     else if (this.phase === 'error') void this.start();
+  }
+
+  /** מתנתק ושוכח את המסך, כדי שרענון לא יתחבר אליו שוב. המסך נשאר דולק. */
+  disconnect() {
+    this.selected = null;
+    clearLastTv();
+    this.#reset('idle');
   }
 
   stop() {
