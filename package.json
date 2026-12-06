@@ -1,7 +1,7 @@
 {
   "name": "dlna.js",
-  "version": "0.2.0",
-  "description": "Find DLNA / UPnP devices, browse media servers and play on TVs and speakers. No dependencies.",
+  "version": "0.2.1",
+  "description": "DLNA / UPnP client for Node.js and Bun: discover TVs, speakers and media servers, browse media, and control playback. TypeScript, no dependencies.",
   "type": "module",
   "exports": {
     ".": {
@@ -35,14 +35,29 @@
   "keywords": [
     "dlna",
     "upnp",
-    "media-server",
-    "media-renderer",
+    "upnp-av",
     "ssdp",
+    "dlna-client",
+    "upnp-client",
+    "media-renderer",
+    "mediarenderer",
+    "media-server",
+    "mediaserver",
+    "control-point",
+    "avtransport",
+    "contentdirectory",
+    "discovery",
     "cast",
+    "casting",
     "tv",
     "smart-tv",
+    "speaker",
+    "media-player",
+    "playlist",
     "kodi",
-    "playlist"
+    "nodejs",
+    "bun",
+    "typescript"
   ],
   "author": "Avi Britman Thzohar Halev <AviBr@Tzlev.com>",
   "license": "MIT",

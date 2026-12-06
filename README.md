@@ -1,6 +1,6 @@
 # dlna.js
 
-Find the TVs, speakers and media servers on your network, browse their files, and play.
+A DLNA / UPnP client for Node.js and Bun. Find the TVs, speakers and media servers on your network, browse their files, and control playback.
 
 No dependencies. Works with Node.js 22.12 or later, and with Bun. Written in TypeScript.
 
