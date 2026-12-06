@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import type { MediaItem } from '../src/index.js';
 import { RefusedError, UnsupportedError } from '../src/errors.js';
 import { alive, fakeNetwork, settle, TV } from './fake.js';
 
@@ -82,6 +83,15 @@ test('play picks the format the player lists', async () => {
   }
   expect(tv.url).toBe('http://10.0.0.9/a0.mp3');
   expect(tv.state).toBe('PLAYING');
+});
+
+test('subtitles reach the player', async () => {
+  const { device, tv } = await setup();
+  const item: MediaItem = { id: '1', parentId: '0', title: 'סרט', kind: 'video', resources: [{ url: 'http://h/a.mp4', protocolInfo: 'http-get:*:video/mp4:*', mime: 'video/mp4' }] };
+  await device.play({ ...item, subtitles: 'http://h/a.srt' });
+  expect(tv.metadata).toContain('>http://h/a.srt</sec:CaptionInfoEx>');
+  await device.queue().play([{ url: 'http://h/b.mp4', subtitles: 'http://h/b.srt' }]);
+  expect(tv.metadata).toContain('>http://h/b.srt</sec:CaptionInfoEx>');
 });
 
 test('play waits for a player that is not ready yet', async () => {

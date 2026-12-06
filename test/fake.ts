@@ -58,7 +58,7 @@ export const alive = (udn: string, location: string, age = 1800) =>
 export function fakeNetwork({ supportsNext = true, folderSize = 450 } = {}) {
   const clock = fakeClock();
   const listeners = new Set<(text: string) => void>();
-  const tv = { state: 'NO_MEDIA_PRESENT', url: '', next: '', position: 0, duration: 30, volume: 10, muted: false, log: [] as string[], refuseOnce: 0, dead: false };
+  const tv = { state: 'NO_MEDIA_PRESENT', url: '', metadata: '', next: '', position: 0, duration: 30, volume: 10, muted: false, log: [] as string[], refuseOnce: 0, dead: false };
   const answer = (action: string, values: Record<string, string | number> = {}) => ({
     status: 200,
     text: `<s:Envelope xmlns:s="x"><s:Body><u:${action}Response xmlns:u="y">${Object.entries(values).map(([k, v]) => `<${k}>${escapeXml(v)}</${k}>`).join('')}</u:${action}Response></s:Body></s:Envelope>`
@@ -99,6 +99,7 @@ export function fakeNetwork({ supportsNext = true, folderSize = 450 } = {}) {
       switch (action) {
         case 'SetAVTransportURI':
           tv.log.push(`set ${arg('CurrentURI')}`);
+          tv.metadata = arg('CurrentURIMetaData');
           Object.assign(tv, { url: arg('CurrentURI'), state: 'STOPPED', position: 0, next: '' });
           return answer(action);
         case 'SetNextAVTransportURI':

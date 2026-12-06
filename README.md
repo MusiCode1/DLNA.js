@@ -65,6 +65,15 @@ for await (const item of server.browse(folder)) await tv.play(item);
 
 Large folders are fetched piece by piece as you go through them. `play` picks a format the player supports.
 
+## Subtitles
+
+```js
+await tv.play({ url: 'http://192.168.1.10/movie.mp4', subtitles: 'http://192.168.1.10/movie.srt' });
+await tv.play({ ...item, subtitles: 'http://192.168.1.10/movie.srt' });
+```
+
+When a media server lists subtitles for a video, they are in `item.subtitles` and `play` sends them by itself. Whether they show up depends on the player; `.srt` is the safest choice.
+
 ## Control playback
 
 ```js

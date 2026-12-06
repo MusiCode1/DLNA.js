@@ -72,6 +72,30 @@ test('didl: reads in order, writes what it can read back', () => {
   expect(again!.resources[0]!.url).toBe('http://h/x?a=1&b=2');
 });
 
+test('didl: subtitles', () => {
+  const video = (inside: string, attrs = '') =>
+    core.parseDidl(`<DIDL-Lite><item id="1"><upnp:class>object.item.videoItem</upnp:class>${inside}<res protocolInfo="http-get:*:video/mp4:*"${attrs}>http://h/a.mp4</res></item></DIDL-Lite>`, 'http://h/')[0]!;
+  for (const item of [
+    video('<res protocolInfo="http-get:*:text/srt:*">/a.srt</res>'),
+    video('<res protocolInfo="http-get:*:*:*">/a.srt</res>'),
+    video('<sec:CaptionInfoEx sec:type="srt">/a.srt</sec:CaptionInfoEx>'),
+    video('', ' pv:subtitleFileUri="/a.srt"')
+  ]) {
+    expect(item.subtitles).toBe('http://h/a.srt');
+    expect(item.resources.map((file) => file.mime)).toEqual(['video/mp4']);
+  }
+  expect(video('').subtitles).toBeUndefined();
+  const text = core.parseDidl('<DIDL-Lite><item id="1"><res protocolInfo="http-get:*:text/plain:*">http://h/a.txt</res></item></DIDL-Lite>')[0]!;
+  expect(text.resources).toHaveLength(1);
+  expect(text.subtitles).toBeUndefined();
+
+  const xml = core.buildDidl({ url: 'http://h/a.mp4', subtitles: 'http://h/כתוביות.srt?a=1&b=2' });
+  expect(xml.split('http://h/כתוביות.srt?a=1&amp;b=2')).toHaveLength(5);
+  expect(core.parseDidl(xml)[0]).toMatchObject({ kind: 'video', subtitles: new URL('http://h/כתוביות.srt?a=1&b=2').href });
+  expect(core.buildDidl({ url: 'http://h/a.mp4', subtitles: 'http://h/a.vtt' })).toContain('http-get:*:text/vtt:*');
+  expect(core.buildDidl({ url: 'http://h/a.mp4' })).not.toMatch(/sec:|pv:/);
+});
+
 test('media: picks what the player lists, else tries the first', () => {
   const resource = (mime: string) => ({ url: `http://h/${mime}`, protocolInfo: '', mime });
   const sink = core.parseSink('http-get:*:audio/mpeg:DLNA.ORG_PN=MP3\\,X,rtsp:*:video/mp4:*,http-get:*:image/*:*');

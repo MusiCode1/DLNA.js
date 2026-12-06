@@ -186,7 +186,7 @@ export class Device {
     const resource = pickResource(media.resources, await this.#formats(options));
     if (!resource) throw new DlnaError(`"${media.title}" has nothing to play`);
     const { url, mime, protocolInfo } = resource;
-    return { url, mime, protocolInfo, title: media.title, artist: media.artist, art: media.art, duration: resource.duration ?? media.duration };
+    return { url, mime, protocolInfo, title: media.title, artist: media.artist, art: media.art, duration: resource.duration ?? media.duration, subtitles: media.subtitles };
   }
 
   #formats(options: CallOptions): Promise<ProtocolInfo[] | null> {
