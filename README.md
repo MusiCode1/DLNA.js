@@ -11,7 +11,7 @@ No dependencies. Works with Node.js 22.12 or later, and with Bun. Written in Typ
   <img src="https://raw.githubusercontent.com/MusiCode1/DLNA.js/main/docs/demo-phone.png" width="21.5%" alt="The demo on a phone">
 </p>
 
-The pictures show the [demo](#try-the-demo) that comes with the library.
+The pictures show the [demo](#try-the-demo), which is in the repository.
 
 ```bash
 npm install dlna.js
