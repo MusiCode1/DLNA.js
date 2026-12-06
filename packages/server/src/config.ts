@@ -1,6 +1,6 @@
 import { env } from './envLoader';
-import { DiscoveryDetailLevel } from 'dlna.js';
-import type { ActiveDeviceManagerOptions } from 'dlna.js';
+import { DiscoveryDetailLevel } from 'dlna-legacy';
+import type { ActiveDeviceManagerOptions } from 'dlna-legacy';
 
 /**
  * אובייקט התצורה המרכזי של האפליקציה.

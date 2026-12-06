@@ -4,7 +4,7 @@ import type {
     DiscoveryOptions,
     ServerApiDevice as CoreApiDevice,    // הוספנו ייבוא זה עם alias
     DeviceIcon as CoreDeviceIcon  // הוספנו ייבוא זה עם alias
-} from 'dlna.js';
+} from 'dlna-legacy';
 
 /**
  * @hebrew מייצג את המידע על התקן כפי שהוא נשמר ומוצג ב-API של השרת.

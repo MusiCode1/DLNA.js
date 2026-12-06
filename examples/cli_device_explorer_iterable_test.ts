@@ -4,7 +4,7 @@ import {
   type FullDeviceDescription,
   createLogger,
   setLogger,
-} from 'dlna.js'; // ייבוא מהחבילה הראשית
+} from 'dlna-legacy'; // ייבוא מהחבילה הראשית
 setLogger(console);
 
 const logger = createLogger('IterableTest');

@@ -3,7 +3,7 @@ import { createModuleLogger } from './logger';
 import {
   ContentDirectoryService, BrowseFlag,
   BrowseResult, ServiceDescription
-} from 'dlna.js';
+} from 'dlna-legacy';
 import type { ApiDevice } from './types'; // ייבוא ישירות מ-types.ts
 
 const logger = createModuleLogger('BrowseHandler');

@@ -7,8 +7,8 @@ import {
   FullDeviceDescription,
   DeviceWithServicesDescription,
   // discoverSsdpDevices, // הוסב להערה כדי למנוע שגיאת build
-} from 'dlna.js';
-import type { RawSsdpMessageHandler, DiscoveryOptions } from 'dlna.js'; // Assuming logger is needed
+} from 'dlna-legacy';
+import type { RawSsdpMessageHandler, DiscoveryOptions } from 'dlna-legacy'; // Assuming logger is needed
 
 import type { ContinueDiscoveryOptions } from './types'; // ייבוא ישירות מ-types.ts
 import type { RemoteInfo } from 'node:dgram'; // הוספת ייבוא, למרות שלא נשתמש ישירות בחתימה כרגע

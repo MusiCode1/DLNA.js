@@ -12,7 +12,7 @@ import {
   type ActionArgument, // שונה מ-Argument
   // UpnpSoapClient לא מיוצא, נשתמש ב-sendUpnpCommand
   sendUpnpCommand, // הפונקציה המיוצאת לשליחת פקודות
-} from 'dlna.js'; // ייבוא יחסי לחבילת הליבה
+} from 'dlna-legacy'; // ייבוא יחסי לחבילת הליבה
 
 // Keep library quiet so Inquirer menus stay usable on a TTY.
 const logger = {

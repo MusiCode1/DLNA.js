@@ -6,7 +6,7 @@ import {
   DiscoveryDetailLevel,
   processUpnpDeviceFromUrl,
   retry,
-} from 'dlna.js';
+} from 'dlna-legacy';
 
 import type {
   ApiDevice,
@@ -17,7 +17,7 @@ import type {
   DeviceDescription, // ייבוא הטיפוסים מ-dlna.js
   DeviceWithServicesDescription, // ייבוא הטיפוסים מ-dlna.js
   FullDeviceDescription, // ייבוא הטיפוסים מ-dlna.js
-} from 'dlna.js';
+} from 'dlna-legacy';
 
 import { wakeDeviceAndVerify } from 'wake-on-lan';
 import { getFolderItemsFromMediaServer, playProcessedItemsOnRenderer, ProcessedPlaylistItem, isRendererPlaying, stopRenderer } from './rendererHandler';

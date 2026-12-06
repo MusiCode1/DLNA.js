@@ -7,7 +7,7 @@ import {
   createLogger,
   setLogger,
   sendUpnpCommand, // שינוי: UpnpSoapClient הוחלף ב-sendUpnpCommand
-} from 'dlna.js';
+} from 'dlna-legacy';
 setLogger(console);
 import readline from 'readline/promises';
 

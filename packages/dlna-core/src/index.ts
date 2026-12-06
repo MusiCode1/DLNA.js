@@ -1,45 +1,16 @@
-// From contentDirectoryService.ts
-export {
-    ContentDirectoryService
-} from './contentDirectoryService';
+import { createDlna } from './dlna.js';
+import { nodePorts } from './node/ports.js';
 
-// From logger.ts
-export {
-    default as createLogger,
-    createModuleLogger,
-    setLogger,
-    setLoggerFactory,
-} from './logger';
-export type { DlnaLogger, LoggerFactory } from './logger';
+const dlna = createDlna(nodePorts);
 
-// From types.ts
-export * from './types';
+export const discover = dlna.discover;
+export const watch = dlna.watch;
+export const connect = dlna.connect;
 
-// From upnpDeviceExplorer.ts
-export {
-    discoverSsdpDevicesIterable,
-} from './upnpDeviceExplorer';
-
-// From upnpSoapClient.ts
-export {
-    sendUpnpCommand,
-} from './upnpSoapClient';
-
-// From didlLiteUtils.ts
-export {
-    createSingleItemDidlLiteXml
-} from './didlLiteUtils';
-
-export {
-    processUpnpDevice,
-    processUpnpDeviceFromUrl
-} from './upnpDeviceProcessor';
-
-// From activeDeviceManager.ts
-export {
-    ActiveDeviceManager
-} from './activeDeviceManager';
-// RawSsdpPayload should be exported from types.ts if it's defined there and types.ts is already fully exported.
-// ActiveDeviceManagerOptions should also be exported from types.ts
-
-export { retry } from './utils';
+export { createDlna, type DiscoverOptions, type Dlna, type Watcher, type WatchOptions } from './dlna.js';
+export { Device, type CallOptions, type Playable, type PlaybackStatus, type PreparedMedia } from './device.js';
+export { Player } from './player.js';
+export { DlnaError, RefusedError, UnreachableError, UnsupportedError } from './errors.js';
+export { nodePorts } from './node/ports.js';
+export type { ClockPort, HttpPort, HttpRequest, Ports, UdpPort, UdpSession } from './ports.js';
+export type { DeviceInfo, IconInfo, ItemKind, MediaItem, MediaSource, PlayerStatus, QueueEntry, QueuePhase, QueueState, Resource, ServiceInfo, SoapArgs } from './core/index.js';

@@ -1,4 +1,4 @@
-import type { ApiDevice as ServerApiDevice } from 'dlna.js';
+import type { ApiDevice as ServerApiDevice } from 'dlna-legacy';
 
 // This file will contain functions for communicating with the backend API.
 

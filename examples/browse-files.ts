@@ -3,8 +3,8 @@ import {
     BrowseFlag,
     processUpnpDeviceFromUrl,
     DiscoveryDetailLevel
-} from 'dlna.js';
-import type { FullDeviceDescription } from 'dlna.js';
+} from 'dlna-legacy';
+import type { FullDeviceDescription } from 'dlna-legacy';
 
 async function browseAndSearchContent(device: FullDeviceDescription) {
     const cdsServiceInfo = device.serviceList?.get('ContentDirectory');

@@ -9,7 +9,7 @@ import type {
   DeviceDescription, // הוספת ייבוא
   DeviceWithServicesDescription, // הוספת ייבוא
   FullDeviceDescription, // הוספת ייבוא
-} from 'dlna.js';
+} from 'dlna-legacy';
 
 import { AllPresetSettings, PresetSettings, PresetEntry, RendererPreset, ApiDevice } from './types'; // ייבוא הטיפוסים הרלוונטיים, כולל PresetEntry ו-RendererPreset
 import { sendWakeOnLan, wakeDeviceAndVerify } from 'wake-on-lan'; // שינוי: הוספת wakeDeviceAndVerify והסרת checkPingWithRetries

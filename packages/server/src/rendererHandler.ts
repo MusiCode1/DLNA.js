@@ -5,7 +5,7 @@ import {
   ContentDirectoryService, BrowseFlag,
   createSingleItemDidlLiteXml, // ייבוא הפונקציה החדשה
   retry
-} from 'dlna.js';
+} from 'dlna-legacy';
 import { getActiveDevices } from './deviceManager';
 // נניח שהטיפוסים DidlLiteObject ו-Resource מיוצאים גם הם מ-dlna.js
 // אם לא, נצטרך להתאים את הנתיב ל: import type { DidlLiteObject, Resource } from '@dlna-vision/dlna-core/src/types';

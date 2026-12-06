@@ -20,7 +20,7 @@ import {
     type DidlLiteObject,
     type DidlLiteContainer,
     type Resource,
-} from 'dlna.js';
+} from 'dlna-legacy';
 setLogger(console);
 
 const logger = createLogger('PlayOnRendererExample'); // שימוש ב-createLogger
