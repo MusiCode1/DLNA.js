@@ -1,5 +1,3 @@
-[English](./README.md) | [עברית](./README.he.md)
-
 # dlna.js
 
 Find the TVs, speakers and media servers on your network, browse their files, and play.
@@ -47,6 +45,13 @@ npm run demo
 ```
 
 Then open http://localhost:3000. The code is in [examples/demo](https://github.com/MusiCode1/DLNA.js/tree/main/examples/demo).
+
+![The demo: a music library, the queue, and a player bar](https://raw.githubusercontent.com/MusiCode1/DLNA.js/main/docs/demo-light.png)
+
+<p>
+  <img src="https://raw.githubusercontent.com/MusiCode1/DLNA.js/main/docs/demo-dark.png" width="73%" alt="The demo in dark mode">
+  <img src="https://raw.githubusercontent.com/MusiCode1/DLNA.js/main/docs/demo-phone.png" width="21.5%" alt="The demo on a phone">
+</p>
 
 ## Browse a media server
 
