@@ -44,7 +44,7 @@ const read = {
 
   '/api/browse': async ({ server, folder }) => {
     const items = await Array.fromAsync(device(server).browse(folder || undefined));
-    return items.map((item) => ({ id: item.id, title: item.title, artist: item.artist, kind: item.kind, duration: item.duration }));
+    return items.map((item) => ({ id: item.id, title: item.title, artist: item.artist, art: item.art, kind: item.kind, duration: item.duration }));
   },
 
   '/api/state': ({ player }) => {
@@ -54,12 +54,17 @@ const read = {
       current: state.current,
       position: state.position,
       duration: state.duration,
-      tracks: state.entries.map(({ key, track }) => ({ key, title: track.title })),
+      tracks: state.entries.map(({ key, track }) => ({ key, title: track.title, artist: track.artist, art: track.art, duration: track.duration })),
       error
     };
   },
 
-  '/api/volume': ({ player }) => device(player).volume()
+  '/api/volume': async ({ player }) => {
+    const target = device(player);
+    // Some players have a volume but no mute.
+    const [level, muted] = await Promise.all([target.volume(), target.mute().catch(() => false)]);
+    return { level, muted };
+  }
 };
 
 const write = {
@@ -79,7 +84,8 @@ const write = {
   resume: ({ player }) => queue(player).queue.resume(),
   stop: ({ player }) => queue(player).queue.stop(),
   seek: ({ player, seconds }) => queue(player).queue.seek(seconds),
-  volume: ({ player, level }) => device(player).volume(level)
+  volume: ({ player, level }) => device(player).volume(level),
+  mute: ({ player, muted }) => device(player).mute(muted)
 };
 
 async function readBody(request) {

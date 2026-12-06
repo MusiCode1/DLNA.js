@@ -6,70 +6,157 @@
 <title>dlna.js demo</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { color-scheme: light dark; --line: light-dark(#d9dee0, #333c40); --soft: light-dark(#5a666b, #9aa7ac); --accent: light-dark(#00686f, #58c4cc); --panel: light-dark(#fff, #1b2124); }
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f1f3f5, #101315);
+    --panel: light-dark(#fff, #191d20);
+    --hover: light-dark(#f0f4f4, #22282c);
+    --line: light-dark(#e1e5e8, #2b3236);
+    --cover: light-dark(#dfe7e8, #2a3236);
+    --soft: light-dark(#5c686e, #9ba8ae);
+    --accent: light-dark(#00747c, #4fc3cc);
+    --on-accent: light-dark(#fff, #06282b);
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: light-dark(#eff2f3, #12171a); padding-block-end: 9rem; }
-  header, main, footer > div { max-width: 60rem; margin-inline: auto; padding: 1rem; }
-  header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
-  h1 { font-size: 1.2rem; margin: 0; }
-  h2 { font-size: 1rem; margin: 0; padding: .9rem 1rem; }
-  main { display: grid; gap: 1rem; padding-block: 0; }
-  @media (min-width: 44rem) { main { grid-template-columns: 3fr 2fr; align-items: start; } }
-  section { background: var(--panel); border-radius: .8rem; overflow: hidden; min-width: 0; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; font: 16px/1.35 system-ui, sans-serif; background: var(--page); }
   button, select { font: inherit; color: inherit; }
-  select { padding: .5rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--panel); max-width: 100%; }
+  button { border: 0; background: none; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { display: block; width: 1.5rem; height: 1.5rem; fill: currentColor; }
   ul, ol { list-style: none; margin: 0; padding: 0; }
-  li { border-block-start: 1px solid var(--line); }
-  li button { display: flex; gap: .8rem; width: 100%; padding: .75rem 1rem; border: 0; background: none; text-align: start; cursor: pointer; }
-  li button:hover { background: light-dark(#f3f7f7, #232b2f); }
-  li button > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  li [aria-current] { color: var(--accent); font-weight: 600; }
-  small, .empty { color: var(--soft); }
-  .empty { margin: 0; padding: 0 1rem 1rem; }
-  nav { display: flex; flex-wrap: wrap; padding: .5rem .6rem; }
-  nav button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: .4rem; }
-  nav button + button::before { content: "/ "; color: var(--soft); }
-  footer { position: fixed; inset: auto 0 0; background: var(--panel); border-block-start: 1px solid var(--line); }
-  footer > div { display: grid; gap: .5rem; padding-block: .7rem; }
-  .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
-  .row > [type=range] { flex: 1; min-width: 4rem; accent-color: var(--accent); }
-  .row button { border: 1px solid var(--line); border-radius: .5rem; background: none; padding: .4rem .7rem; cursor: pointer; }
-  .row label { display: flex; flex: 1 0 auto; gap: .5rem; align-items: center; justify-content: end; color: var(--soft); }
-  .row label input { width: 8rem; min-width: 3rem; accent-color: var(--accent); }
-  #title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #error { color: light-dark(#a3261b, #ff9a8f); margin: 0; }
-  #error:empty, .empty:empty { display: none; }
+
+  header, main { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
+  header { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding-block: .9rem; }
+  h1 { font-size: 1.15rem; margin: 0; }
+  h2 { font-size: 1rem; margin: 0; padding: .9rem 1rem .5rem; }
+  select { padding: .45rem .6rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--panel); max-width: 100%; }
+  main { flex: 1; display: grid; gap: 1rem; align-items: start; align-content: start; padding-block-end: 1rem; }
+  section { background: var(--panel); border-radius: .8rem; min-width: 0; padding-block-end: .5rem; }
+
+  nav { display: flex; flex-wrap: wrap; align-items: center; padding: .6rem .6rem .3rem; color: var(--soft); }
+  nav button { padding: .3rem .4rem; color: var(--accent); text-align: left; overflow-wrap: anywhere; }
+  nav button:last-child { color: inherit; font-weight: 600; }
+  nav button + button::before { content: "/"; margin-inline-end: .6rem; font-weight: 400; color: var(--soft); }
+  .empty { margin: 0; padding: .4rem 1rem; color: var(--soft); }
+  .empty:empty { display: none; }
+
+  .item { display: flex; gap: .8rem; align-items: center; width: calc(100% - 1rem); margin-inline: .5rem; padding: .45rem .5rem; border-radius: .5rem; text-align: left; }
+  .item:hover { background: var(--hover); }
+  .item[aria-current] .name { color: var(--accent); font-weight: 600; }
+  .item small { font-variant-numeric: tabular-nums; }
+  .words { flex: 1; min-width: 0; }
+  /* Titles in any language line up on the same side. */
+  .name, .artist { display: block; text-align: left; unicode-bidi: plaintext; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .artist:empty { display: none; }
+  small, .artist { font-size: .85rem; color: var(--soft); }
+
+  .cover { flex: none; display: grid; place-items: center; width: 2.6rem; aspect-ratio: 1; border-radius: .4rem; overflow: hidden; background: var(--cover); color: var(--soft); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+
+  footer { position: sticky; inset-block-end: 0; background: var(--panel); border-block-start: 1px solid var(--line); padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom)); }
+  #error { margin: 0 0 .6rem; text-align: center; color: light-dark(#a3261b, #ff9a8f); }
+  #error:empty { display: none; }
+  .player { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .7rem 1rem; align-items: center; max-width: 72rem; margin-inline: auto; }
+  .now { display: flex; gap: .8rem; align-items: center; min-width: 0; }
+  .now .cover { width: 3.5rem; }
+  .now .name { font-weight: 600; }
+  .transport { grid-column: 1 / -1; }
+  .buttons { display: flex; gap: 1rem; align-items: center; justify-content: center; }
+  .timeline { display: flex; gap: .7rem; align-items: center; margin-block-end: .3rem; }
+  .timeline small { min-width: 2.6rem; font-variant-numeric: tabular-nums; }
+  .timeline small:first-child { text-align: right; }
+  .sound { display: flex; align-items: center; gap: .2rem; }
+  .sound input { width: 6rem; }
+
+  .icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
+  .icon:hover:not(:disabled) { background: var(--hover); }
+  .icon:disabled, #toggle:disabled { opacity: .35; cursor: default; }
+  #toggle { width: 3.25rem; height: 3.25rem; background: var(--accent); color: var(--on-accent); }
+  #toggle:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  #toggle svg { width: 1.9rem; height: 1.9rem; }
+
+  [type=range] { --done: 0%; appearance: none; flex: 1; min-width: 0; height: 1.5rem; margin: 0; background: none; cursor: pointer; }
+  [type=range]::-webkit-slider-runnable-track { height: .3rem; border-radius: 1rem; background: linear-gradient(to right, var(--accent) var(--done), var(--cover) var(--done)); }
+  [type=range]::-moz-range-track { height: .3rem; border-radius: 1rem; background: var(--cover); }
+  [type=range]::-moz-range-progress { height: .3rem; border-radius: 1rem; background: var(--accent); }
+  [type=range]::-webkit-slider-thumb { appearance: none; width: .9rem; height: .9rem; margin-block-start: -.3rem; border-radius: 50%; background: var(--accent); }
+  [type=range]::-moz-range-thumb { width: .9rem; height: .9rem; border: 0; border-radius: 50%; background: var(--accent); }
+  [type=range]:disabled { cursor: default; }
+  [type=range]:disabled::-webkit-slider-thumb { visibility: hidden; }
+  [type=range]:disabled::-moz-range-thumb { visibility: hidden; }
+
+  @media (min-width: 52rem) {
+    main { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
+    #tracks { max-height: calc(100dvh - 15rem); overflow-y: auto; }
+    .player { grid-template-columns: 1fr minmax(0, 30rem) 1fr; }
+    .transport { grid-column: auto; display: flex; flex-direction: column-reverse; }
+    .timeline { margin-block: .1rem 0; }
+    .sound { justify-self: end; }
+  }
 </style>
 </head>
 <body>
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zM16 6h2v12h-2z"/></symbol>
+  <symbol id="i-previous" viewBox="0 0 24 24"><path d="M18 6l-8.5 6L18 18zM6 6h2v12H6z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm18.5.9-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1z"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M12 3v10.6a4 4 0 1 0 2 3.4V7h4V3z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="M3 5h14v5l4-3v10l-4-3v5H3z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"/></symbol>
+</svg>
+
 <header>
   <h1>dlna.js demo</h1>
   <label>Play on <select id="player"></select></label>
 </header>
+
 <main>
-  <section aria-label="Library"><nav id="path"></nav><ul id="items"></ul><p class="empty" id="note"></p></section>
-  <section><h2>Queue</h2><ol id="tracks"></ol><p class="empty" id="emptyQueue">Choose a song. The rest of its folder follows.</p></section>
+  <section aria-label="Library"><nav id="path" aria-label="Folder"></nav><ul id="items"></ul><p class="empty" id="note"></p></section>
+  <section aria-label="Queue"><h2>Queue</h2><ol id="tracks"></ol><p class="empty" id="emptyQueue">Choose a song. The rest of its folder follows.</p></section>
 </main>
-<footer><div>
+
+<footer>
   <p id="error" role="alert"></p>
-  <div id="title" dir="auto">Nothing playing</div>
-  <div class="row"><small id="position">0:00</small><input type="range" id="seek" min="0" value="0" aria-label="Position"><small id="duration">0:00</small></div>
-  <div class="row">
-    <button id="previous">Previous</button><button id="toggle">Play</button><button id="next">Next</button><button id="stop">Stop</button>
-    <label>Volume <input type="range" id="volume" min="0" max="100"></label>
+  <div class="player">
+    <div class="now">
+      <span id="cover"></span>
+      <span class="words"><span class="name" id="title"></span><span class="artist" id="artist"></span></span>
+    </div>
+    <div class="transport">
+      <div class="timeline"><small id="position"></small><input type="range" id="seek" min="0" value="0" aria-label="Position"><small id="duration"></small></div>
+      <div class="buttons">
+        <button class="icon" id="previous" aria-label="Previous" title="Previous"><svg><use href="#i-previous"/></svg></button>
+        <button class="icon" id="toggle"><svg><use href="#i-play"/></svg></button>
+        <button class="icon" id="next" aria-label="Next" title="Next"><svg><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+    <div class="sound">
+      <button class="icon" id="stop" aria-label="Stop" title="Stop"><svg><use href="#i-stop"/></svg></button>
+      <button class="icon" id="mute"><svg><use href="#i-sound"/></svg></button>
+      <input type="range" id="volume" min="0" max="100" value="0" aria-label="Volume">
+    </div>
   </div>
-</div></footer>
+</footer>
+
 <script type="module">
 const $ = (id) => document.getElementById(id);
 let devices = [];
 let path = [];            // [{ server, folder, title }]
 let state = null;
+let muted = false;
 let opening = 0;
 
 const time = (seconds = 0) => {
   const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds) % 60];
   return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(s).padStart(2, '0')}`;
 };
+
+// ── Talking to the server ──
 
 async function api(path, options) {
   const response = await fetch(`/api/${path}`, options);
@@ -91,22 +178,64 @@ async function send(action, values = {}) {
   }
 }
 
-function showError(text) { $('error').textContent = text; }
+// ── Building blocks ──
 
-function row(title, detail, onclick, current = false) {
+function element(tag, className, text = '') {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+function cover(art, fallback) {
+  const box = element('span', 'cover');
+  box.append(icon(fallback));
+  if (art) {
+    const image = new Image();
+    image.alt = '';
+    image.loading = 'lazy';
+    image.onerror = () => box.replaceChildren(icon(fallback));
+    image.src = art;
+    box.replaceChildren(image);
+  }
+  return box;
+}
+
+function row({ title, artist, art, duration, fallback, current, onclick }) {
   const li = document.createElement('li');
-  const button = document.createElement('button');
-  const name = document.createElement('span');
-  name.dir = 'auto';
-  name.textContent = title;
-  const small = document.createElement('small');
-  small.textContent = detail;
-  button.append(name, small);
+  const button = element('button', 'item');
+  const words = element('span', 'words');
+  words.append(element('span', 'name', title), element('span', 'artist', artist));
+  button.append(cover(art, fallback), words, element('small', '', duration ? time(duration) : ''));
   button.onclick = onclick;
   if (current) button.setAttribute('aria-current', 'true');
   li.append(button);
   return li;
 }
+
+function setButton(id, name, label) {
+  $(id).querySelector('use').setAttribute('href', `#i-${name}`);
+  $(id).title = label;
+  $(id).setAttribute('aria-label', label);
+}
+
+/** Colors the part of the slider before the handle. */
+function paint(slider) {
+  const max = Number(slider.max);
+  slider.style.setProperty('--done', `${max && !slider.disabled ? (slider.value / max) * 100 : 0}%`);
+}
+
+function showError(text) { $('error').textContent = text; }
+
+// ── Players and volume ──
 
 async function loadDevices() {
   try {
@@ -115,7 +244,7 @@ async function loadDevices() {
     devices = found;
     const chosen = $('player').value;
     $('player').replaceChildren(...devices.filter((d) => d.isRenderer).map((d) => new Option(d.name, d.id)));
-    if (devices.some((d) => d.id === chosen)) $('player').value = chosen;
+    if (devices.some((d) => d.isRenderer && d.id === chosen)) $('player').value = chosen;
     if ($('player').value !== chosen) choosePlayer();
     if (!path.length) open([]);
   } catch { showError('The demo server is not running.'); }
@@ -123,32 +252,38 @@ async function loadDevices() {
 
 async function choosePlayer() {
   showError('');
+  showVolume(null);
   await refresh();
   const player = $('player').value;
-  $('volume').disabled = true;
   if (!player) return;
   try {
-    const level = await get('volume', { player });
-    if ($('player').value !== player) return;
-    $('volume').value = level;
-    $('volume').disabled = false;
+    const sound = await get('volume', { player });
+    if ($('player').value === player) showVolume(sound);
   } catch { /* Some players have no volume control. */ }
 }
+
+function showVolume(sound) {
+  $('volume').disabled = $('mute').disabled = !sound;
+  muted = sound?.muted ?? false;
+  if (sound) $('volume').value = sound.level;
+  setButton('mute', muted ? 'muted' : 'sound', muted ? 'Unmute' : 'Mute');
+  paint($('volume'));
+}
+
+// ── Library ──
 
 async function open(next) {
   const turn = ++opening;
   path = next;
-  const steps = [{ title: 'Library' }, ...path];
-  $('path').replaceChildren(...steps.map((step, index) => {
-    const button = document.createElement('button');
-    button.textContent = step.title;
+  $('path').replaceChildren(...[{ title: 'Library' }, ...path].map((step, index) => {
+    const button = element('button', '', step.title);
     button.onclick = () => open(path.slice(0, index));
     return button;
   }));
   const here = path.at(-1);
   if (!here) {
     const servers = devices.filter((d) => d.isServer);
-    $('items').replaceChildren(...servers.map((d) => row(d.name, '', () => open([{ server: d.id, folder: '', title: d.name }]))));
+    $('items').replaceChildren(...servers.map((d) => row({ title: d.name, fallback: 'folder', onclick: () => open([{ server: d.id, folder: '', title: d.name }]) })));
     $('note').textContent = servers.length ? '' : 'Looking for media servers…';
     return;
   }
@@ -157,14 +292,37 @@ async function open(next) {
   try {
     const items = await get('browse', { server: here.server, folder: here.folder });
     if (turn !== opening) return;
-    $('items').replaceChildren(...items.filter((item) => ['folder', 'audio', 'video'].includes(item.kind)).map((item) =>
-      item.kind === 'folder'
-        ? row(item.title, '›', () => open([...path, { server: here.server, folder: item.id, title: item.title }]))
-        : row(item.title, item.duration ? time(item.duration) : '', () => send('play', { server: here.server, folder: here.folder, item: item.id }))));
+    $('items').replaceChildren(...items.filter((item) => ['folder', 'audio', 'video'].includes(item.kind)).map((item) => row({
+      ...item,
+      fallback: item.kind,
+      onclick: item.kind === 'folder'
+        ? () => open([...path, { server: here.server, folder: item.id, title: item.title }])
+        : () => send('play', { server: here.server, folder: here.folder, item: item.id })
+    })));
     $('note').textContent = $('items').children.length ? '' : 'Nothing to play here.';
   } catch (error) {
     if (turn === opening) $('note').textContent = error.message;
   }
+}
+
+// ── Queue and playback ──
+
+function showQueue() {
+  const rows = (state?.tracks ?? []).map((track) => row({
+    ...track, fallback: 'audio', current: track.key === state.current, onclick: () => send('jump', { key: track.key })
+  }));
+  $('tracks').replaceChildren(...rows);
+  $('emptyQueue').hidden = rows.length > 0;
+  const current = rows[state?.tracks.findIndex((track) => track.key === state.current)];
+  if (current) $('tracks').scrollTop = current.offsetTop - $('tracks').offsetTop;
+}
+
+function showTrack(track) {
+  $('title').textContent = track?.title ?? 'Nothing playing';
+  $('artist').textContent = track?.artist ?? '';
+  const art = cover(track?.art, 'audio');
+  art.id = 'cover';
+  $('cover').replaceWith(art);
 }
 
 async function refresh() {
@@ -174,22 +332,29 @@ async function refresh() {
     try { fresh = await get('state', { player }); } catch { return; }
     if ($('player').value !== player) return;
   }
-  const changed = JSON.stringify([state?.tracks, state?.current]) !== JSON.stringify([fresh?.tracks, fresh?.current]);
+  const list = (value) => JSON.stringify([value?.tracks, value?.current]);
+  const playing = (value) => (value && value.phase !== 'idle' ? value.tracks.find((track) => track.key === value.current) : undefined);
+  const before = state;
   state = fresh;
-  if (changed || !fresh) {
-    $('tracks').replaceChildren(...(state?.tracks ?? []).map((t) => row(t.title ?? '', '', () => send('jump', { key: t.key }), t.key === state.current)));
-    $('emptyQueue').hidden = Boolean(state?.tracks.length);
-  }
-  const active = state && state.phase !== 'idle';
+  if (list(before) !== list(state)) showQueue();
+  const track = playing(state);
+  if (JSON.stringify(playing(before)) !== JSON.stringify(track)) showTrack(track);
   if (state?.error) showError(state.error);
-  $('title').textContent = active ? state.tracks.find((t) => t.key === state.current)?.title ?? '' : 'Nothing playing';
-  $('toggle').textContent = active && state.phase !== 'paused' ? 'Pause' : 'Play';
-  $('toggle').disabled = !active && !state?.tracks.length;
-  for (const id of ['previous', 'next', 'stop', 'seek']) $(id).disabled = !active;
-  $('position').textContent = time(active ? state.position : 0);
-  $('duration').textContent = time(active ? state.duration : 0);
-  $('seek').max = (active && state.duration) || 0;
-  if (!$('seek').matches(':active')) $('seek').value = active ? state.position : 0;
+
+  const running = Boolean(track) && state.phase !== 'paused';
+  setButton('toggle', running ? 'pause' : 'play', running ? 'Pause' : 'Play');
+  $('toggle').disabled = !track && !state?.tracks.length;
+  for (const id of ['previous', 'next', 'stop']) $(id).disabled = !track;
+
+  const duration = track ? state.duration ?? 0 : 0;
+  $('seek').disabled = !duration;
+  $('seek').max = duration;
+  $('duration').textContent = time(duration);
+  if (!$('seek').matches(':active')) {
+    $('seek').value = track ? state.position : 0;
+    $('position').textContent = time(track ? state.position : 0);
+  }
+  paint($('seek'));
 }
 
 $('player').onchange = choosePlayer;
@@ -199,10 +364,19 @@ $('toggle').onclick = () => {
   else if (state.phase === 'idle') send('jump', { key: state.current ?? state.tracks[0].key });
   else send('pause');
 };
+$('seek').oninput = () => { $('position').textContent = time($('seek').value); paint($('seek')); };
 $('seek').onchange = () => send('seek', { seconds: Number($('seek').value) });
+$('volume').oninput = () => paint($('volume'));
 $('volume').onchange = () => send('volume', { level: Number($('volume').value) });
+$('mute').onclick = async () => {
+  await send('mute', { muted: !muted });
+  if (!$('error').textContent) showVolume({ level: $('volume').value, muted: !muted });
+};
 
+showTrack();
+showVolume(null);
 open([]);
+refresh();
 loadDevices();
 setInterval(loadDevices, 2000);
 setInterval(refresh, 1000);
