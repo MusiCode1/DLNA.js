@@ -8,7 +8,7 @@ const sockets = new Set<Bun.ServerWebSocket<{ target: string }>>();
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#24566b"/><circle cx="700" cy="150" r="70" fill="#f2c14e"/><path d="M0 420l260-190 210 150 170-110 320 220v50H0z" fill="#12313d"/></svg>`;
 const list = [
   { name: 'Turciz-Basement', ip: '10.0.0.41', 'mac-address': 'AA:BB:CC:00:00:41', 'client-key': 'k41' },
-  { name: 'Turciz-Living-Room', ip: '10.0.0.42', 'mac-address': 'AA:BB:CC:00:00:42', 'client-key': 'k42' },
+  { name: 'Turciz-Living-Room', ip: '10.0.0.42', 'mac-address': 'AA:BB:CC:00:00:42', wol_broadcast: '10.0.0.255', 'client-key': 'k42' },
   { name: 'Galim-Living-Room', ip: '10.0.0.43', 'mac-address': 'AA:BB:CC:00:00:43', 'client-key': 'k43' }
 ];
 
@@ -31,9 +31,9 @@ Bun.serve<{ target: string }, never>({
         : new Response('upgrade', { status: 400 });
     }
     if (url.pathname === '/api/wake') {
-      const body = (await request.json()) as { dryRun?: boolean };
+      const body = (await request.json()) as { dryRun?: boolean; broadcast?: string };
       if (!body.dryRun) {
-        tv.log.push('wake');
+        tv.log.push(`wake ${body.broadcast ?? 'default'}`);
         await Bun.sleep(400);
         tv.on = true;
       }

@@ -4,6 +4,8 @@ export interface Tv {
   name: string;
   ip: string;
   mac?: string;
+  /** הכתובת שאליה השרת שולח את פקודת ההדלקה. */
+  wolBroadcast?: string;
   key?: string;
 }
 
@@ -35,6 +37,7 @@ export async function fetchTvList(): Promise<Tv[]> {
     name: item.name,
     ip: item.ip.trim(),
     mac: item['mac-address'] ? normalizeMac(item['mac-address']) : undefined,
+    wolBroadcast: item['wol_broadcast']?.trim() || undefined,
     key: item['client-key'] ?? item['secert-key']
   }));
 }

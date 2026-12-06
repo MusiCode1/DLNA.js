@@ -78,7 +78,7 @@ class RemoteState {
       return;
     }
     const run = this.#reset('waking');
-    const result = await wakeService.wake(tv.ip, tv.mac);
+    const result = await wakeService.wake(tv.ip, tv.mac, tv.wolBroadcast);
     if (run !== this.#run) return;
     if (result.status !== 'awake') {
       this.phase = 'off';

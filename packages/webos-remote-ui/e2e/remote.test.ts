@@ -66,6 +66,16 @@ test('כיבוי דורש אישור, והדלקה מתחברת לבד', async (
   await connected(page);
 });
 
+for (const [name, target] of [['טורקיז סלון', '10.0.0.255'], ['גלים סלון', 'default']] as const) {
+  test(`הדלקת ${name} נשלחת אל ${target}`, async ({ page }) => {
+    await mock(page, { on: false });
+    await page.getByRole('button', { name }).click();
+    await page.getByRole('button', { name: 'הדלקת המסך' }).click();
+    await connected(page);
+    expect(await log(page)).toContain(`wake ${target}`);
+  });
+}
+
 test('מסך כבוי לא מציג שלט', async ({ page }) => {
   await mock(page, { on: false });
   await living(page).click();
