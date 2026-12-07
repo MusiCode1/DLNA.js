@@ -56,7 +56,7 @@ A small web page that finds your players and media servers, and plays from one o
 npx dlna.js
 ```
 
-Then open the address it prints. Only this computer can open the page. To use another port, set `PORT`. The code is in [examples/demo](https://github.com/MusiCode1/DLNA.js/tree/main/examples/demo).
+Then open the address it prints, on the computer or on your phone. There is no password, so anyone on your network can use the page. To keep it to this computer, set `HOST=localhost`. To use another port, set `PORT`. The code is in [examples/demo](https://github.com/MusiCode1/DLNA.js/tree/main/examples/demo).
 
 ## Browse a media server
 
