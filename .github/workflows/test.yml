@@ -28,3 +28,10 @@ jobs:
           mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try" && npm init -y > /dev/null && npm install "$file"
           node --input-type=module -e "import { discover } from 'dlna.js'; import { stepQueue } from 'dlna.js/core'; if (!discover || !stepQueue) process.exit(1)"
           node -e "if (!require('dlna.js').discover) process.exit(1)"
+      - name: npx starts the demo
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/try"
+          PORT=4567 npx --no dlna.js &
+          for i in $(seq 20); do curl -sf localhost:4567 -o page.html && break; sleep 1; done
+          grep -q "dlna.js demo" page.html

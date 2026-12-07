@@ -1,4 +1,5 @@
-// A web page for choosing music and playing it:  npm run demo
+#!/usr/bin/env node
+// A web page for choosing music and playing it:  npx dlna.js
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { watch } from 'dlna.js';
@@ -122,4 +123,11 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, host, () => console.log(`Open http://${host}:${port}`));
+server.on('listening', () => console.log(`Open http://${host}:${server.address().port}`));
+server.on('error', (error) => {
+  // Another program often holds port 3000. Use any free one, unless a port was asked for.
+  if (error.code === 'EADDRINUSE' && !process.env.PORT) return server.listen(0, host);
+  console.error(error.message);
+  process.exit(1);
+});
+server.listen(port, host);

@@ -11,7 +11,13 @@ No dependencies. Works with Node.js 22.12 or later, and with Bun. Written in Typ
   <img src="https://raw.githubusercontent.com/MusiCode1/DLNA.js/main/docs/demo-phone.png" width="21.5%" alt="The demo on a phone">
 </p>
 
-The pictures show the [demo](#try-the-demo), which is in the repository.
+The pictures show the [demo](#try-the-demo). To run it on your network:
+
+```bash
+npx dlna.js
+```
+
+To use the library in your code:
 
 ```bash
 npm install dlna.js
@@ -47,13 +53,10 @@ The TV fetches the file itself, so the address must be one the TV can reach. Mos
 A small web page that finds your players and media servers, and plays from one on the other:
 
 ```bash
-git clone https://github.com/MusiCode1/DLNA.js.git
-cd DLNA.js
-npm install
-npm run demo
+npx dlna.js
 ```
 
-Then open http://localhost:3000. The code is in [examples/demo](https://github.com/MusiCode1/DLNA.js/tree/main/examples/demo).
+Then open the address it prints. Only this computer can open the page. To use another port, set `PORT`. The code is in [examples/demo](https://github.com/MusiCode1/DLNA.js/tree/main/examples/demo).
 
 ## Browse a media server
 

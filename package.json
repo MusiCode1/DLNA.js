@@ -1,6 +1,6 @@
 {
   "name": "dlna.js",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "DLNA / UPnP client for Node.js and Bun: discover TVs, speakers and media servers, browse media, and control playback. TypeScript, no dependencies.",
   "type": "module",
   "exports": {
@@ -15,6 +15,9 @@
       "default": "./dist/core/index.js"
     }
   },
+  "bin": {
+    "dlna": "examples/demo/server.mjs"
+  },
   "engines": {
     "node": ">=22.12"
   },
@@ -28,6 +31,7 @@
   "files": [
     "dist",
     "src",
+    "examples/demo",
     "LICENSE",
     "README.md",
     "MIGRATING.md"
