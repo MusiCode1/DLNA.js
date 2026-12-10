@@ -136,15 +136,28 @@ watcher.devices;                   // Map of the devices present now
 await watcher.close();
 ```
 
+## Search by SSDP target
+
+`search(target, options?)` sends one SSDP `M-SEARCH` per selected interface and collects matching responses for up to `timeout` milliseconds (default 5000). Use `ssdp:all` to accept responses for any target. Each result contains `udn`, `location`, and `headers` with uppercase header names. Aborting returns the responses collected so far.
+
+```js
+import { search } from 'dlna.js';
+
+const answers = await search('upnp:rootdevice', { timeout: 3000 });
+for (const { udn, location, headers } of answers) {
+  console.log(udn, location, headers.SERVER);
+}
+```
+
 ## Options
 
 | Option | For | |
 |---|---|---|
-| `timeout` | `discover` | How long to look. Default 5000 ms |
-| `signal` | `discover`, and every device method | An `AbortSignal` |
+| `timeout` | `discover`, `search` | How long to look. Default 5000 ms |
+| `signal` | `discover`, `search`, and every device method | An `AbortSignal` |
 | `interval` | `watch` | Time between searches. Default 30000 ms |
-| `interfaces` | both | Local addresses to look on, such as `['192.168.1.50']`. Default: all |
-| `all` | both | Include devices that are neither players nor media servers |
+| `interfaces` | `discover`, `watch`, `search` | Local addresses to look on, such as `['192.168.1.50']`. Default: all |
+| `all` | `discover`, `watch` | Include devices that are neither players nor media servers |
 
 ## Errors
 
@@ -174,7 +187,7 @@ await tv.call('RenderingControl', 'GetVolume', { InstanceID: 0, Channel: 'Master
 **Pure functions.** `dlna.js/core` has the protocol without any I/O, and runs anywhere, browsers included:
 
 ```js
-import { buildSearch, parseSsdp, parseDescription, buildCall, parseCall, parseDidl, stepQueue } from 'dlna.js/core';
+import { buildSearch, parseSsdp, parseDescription, buildCall, parseCall, parseDidl, stepQueue, plainId, isPlayable } from 'dlna.js/core';
 ```
 
 **Your own I/O.** Replace the network or the clock, for tests or another runtime:

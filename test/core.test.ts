@@ -14,10 +14,12 @@ test('xml: entities, CDATA, comments, prefixes and broken input', () => {
 });
 
 test('ssdp: answers, announcements and noise', () => {
-  expect(core.parseSsdp(alive('uuid:1', 'http://a/', 60))).toEqual({ kind: 'alive', udn: 'uuid:1', location: 'http://a/', maxAge: 60, target: 'upnp:rootdevice' });
-  expect(core.parseSsdp('NOTIFY * HTTP/1.1\r\nNTS: ssdp:byebye\r\nNT: x\r\nUSN: uuid:1::x\r\n\r\n')).toEqual({ kind: 'gone', udn: 'uuid:1', target: 'x' });
+  expect(core.parseSsdp(alive('uuid:1', 'http://a/', 60))).toMatchObject({ kind: 'alive', udn: 'uuid:1', location: 'http://a/', maxAge: 60, target: 'upnp:rootdevice' });
+  expect(core.parseSsdp('NOTIFY * HTTP/1.1\r\nNTS: ssdp:byebye\r\nNT: x\r\nUSN: uuid:1::x\r\n\r\n')).toEqual({ kind: 'gone', udn: 'uuid:1', target: 'x', headers: { NTS: 'ssdp:byebye', NT: 'x', USN: 'uuid:1::x' } });
   expect(core.parseSsdp(core.buildSearch('ssdp:all'))).toBeNull();
   expect(core.parseSsdp('garbage')).toBeNull();
+  const reply = 'HTTP/1.1 200 OK\r\nSt: urn:example:service:1\r\nUSN: uuid:1::example\r\nlocation: http://a/\r\nx-vendor: name: value\r\n';
+  expect(core.parseSsdp(reply)?.headers).toEqual({ ST: 'urn:example:service:1', USN: 'uuid:1::example', LOCATION: 'http://a/', 'X-VENDOR': 'name: value' });
 });
 
 test('registry: found, moved, other network, gone, expired', () => {
@@ -105,6 +107,16 @@ test('media: picks what the player lists, else tries the first', () => {
   expect(core.accepts(sink, 'image/png')).toBe(true);
   expect(core.pickResource([], sink)).toBeUndefined();
   expect(core.mimeFromUrl('http://h/a.MP3?x=1')).toBe('audio/mpeg');
+});
+
+test('media: compares device IDs and distinguishes playable items', () => {
+  expect(core.plainId('UUID:Ab-Cd')).toBe('ab-cd');
+  expect(core.plainId('Ab-Cd')).toBe('ab-cd');
+  const resources = [{ url: 'http://h/file', protocolInfo: '', mime: 'audio/mpeg' }];
+  expect(core.isPlayable({ kind: 'audio', resources })).toBe(true);
+  expect(core.isPlayable({ kind: 'video', resources })).toBe(true);
+  expect(core.isPlayable({ kind: 'folder', resources })).toBe(false);
+  expect(core.isPlayable({ kind: 'audio', resources: [] })).toBe(false);
 });
 
 test('time', () => {
