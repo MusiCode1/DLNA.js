@@ -1,3 +1,5 @@
+import type { MediaItem } from './didl.js';
+
 export interface Resource {
   url: string;
   protocolInfo: string;
@@ -6,6 +8,13 @@ export interface Resource {
   duration?: number;
   resolution?: string;
 }
+
+/** Normalizes a device ID for comparison, with or without the UUID prefix. */
+export const plainId = (id: string) => id.replace(/^uuid:/i, '').toLowerCase();
+
+/** Whether the media item has an audio or video resource to play. */
+export const isPlayable = (item: Pick<MediaItem, 'kind' | 'resources'>) =>
+  (item.kind === 'audio' || item.kind === 'video') && item.resources.length > 0;
 
 const TYPES: Record<string, string> = {
   mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', ogg: 'audio/ogg', wav: 'audio/wav', wma: 'audio/x-ms-wma',

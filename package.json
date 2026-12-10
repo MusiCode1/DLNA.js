@@ -1,6 +1,6 @@
 {
   "name": "dlna.js",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "DLNA / UPnP client for Node.js and Bun: discover TVs, speakers and media servers, browse media, and control playback. TypeScript, no dependencies.",
   "type": "module",
   "exports": {

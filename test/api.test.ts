@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { MediaItem } from '../src/index.js';
+import { createDlna, type MediaItem } from '../src/index.js';
 import { RefusedError, UnsupportedError } from '../src/errors.js';
-import { alive, fakeNetwork, settle, TV } from './fake.js';
+import { alive, fakeClock, fakeNetwork, settle, TV } from './fake.js';
 
 async function setup(options?: Parameters<typeof fakeNetwork>[0]) {
   const net = fakeNetwork(options);
@@ -34,6 +34,54 @@ test('discover stops when aborted', async () => {
   const stop = new AbortController();
   stop.abort();
   for await (const _ of dlna.discover({ signal: stop.signal })) throw new Error('found');
+});
+
+test('search sends one request, collects matching raw responses and closes on timeout', async () => {
+  const clock = fakeClock();
+  const interfaces = ['192.0.2.1'];
+  const sent: string[] = [];
+  const target = 'urn:example:service:1';
+  let closed = false;
+  const dlna = createDlna({
+    clock,
+    async http() { throw new Error('search must not fetch descriptions'); },
+    udp: {
+      async open(options) {
+        expect(options.interfaces).toEqual(interfaces);
+        return {
+          async send(text) {
+            sent.push(text);
+            options.onMessage(alive('uuid:announcement', 'http://announcer/'));
+            options.onMessage(`HTTP/1.1 200 OK\r\nST: unrelated\r\nUSN: uuid:other\r\nLOCATION: http://other/\r\n`);
+            options.onMessage(`HTTP/1.1 200 OK\r\nST: ${target}\r\nUSN: uuid:test::${target}\r\nLOCATION: http://device/\r\nX-Vendor: Example\r\n`);
+          },
+          async close() { closed = true; }
+        };
+      }
+    }
+  });
+  const pending = dlna.search(target, { interfaces, timeout: 100 });
+  await clock.advance(99);
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toContain(`\r\nST: ${target}\r\n`);
+  expect(closed).toBe(false);
+  await clock.advance(1);
+  expect(await pending).toEqual([{
+    udn: 'uuid:test',
+    location: 'http://device/',
+    headers: { ST: target, USN: `uuid:test::${target}`, LOCATION: 'http://device/', 'X-VENDOR': 'Example' }
+  }]);
+  expect(closed).toBe(true);
+});
+
+test('search returns collected answers when aborted and skips work if already aborted', async () => {
+  const { dlna } = fakeNetwork();
+  const stop = new AbortController();
+  const pending = dlna.search('ssdp:all', { signal: stop.signal });
+  await settle();
+  stop.abort();
+  expect((await pending).map(({ udn }) => udn)).toEqual(['uuid:tv', 'uuid:nas']);
+  expect(await dlna.search('ssdp:all', { signal: stop.signal })).toEqual([]);
 });
 
 test('watch reports coming and going', async () => {
