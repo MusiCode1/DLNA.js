@@ -13,11 +13,13 @@ function localAddresses(only?: string[]): string[] {
 
 function bind(socket: Socket, port: number, address?: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    socket.once('error', reject);
-    socket.bind(port, address, () => {
-      socket.off('error', reject);
+    let bound = false;
+    socket.on('error', (err) => {
       // A network that goes away later must not take the process down with it.
-      socket.on('error', () => {});
+      if (!bound) reject(err);
+    });
+    socket.bind(port, address, () => {
+      bound = true;
       resolve();
     });
   });

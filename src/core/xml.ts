@@ -99,11 +99,14 @@ export const textOf = (node: XmlNode | null | undefined, name: string) => child(
 
 /** First element with this name anywhere under `node`, including `node` itself. */
 export function findNode(node: XmlNode | null | undefined, name: string): XmlNode | undefined {
-  if (!node) return undefined;
-  if (node.name === name) return node;
-  for (const item of node.children) {
-    const found = findNode(item, name);
-    if (found) return found;
+  if (node === null || node === undefined) return undefined;
+  const pending: XmlNode[] = [node];
+  while (pending.length > 0) {
+    const item = pending.pop()!;
+    if (item.name === name) return item;
+    for (let i = item.children.length - 1; i >= 0; i--) {
+      pending.push(item.children[i]!);
+    }
   }
   return undefined;
 }

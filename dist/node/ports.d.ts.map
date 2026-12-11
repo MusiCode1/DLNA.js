@@ -1,0 +1,1 @@
+{"version":3,"file":"ports.d.ts","sourceRoot":"","sources":["../../src/node/ports.ts"],"names":[],"mappings":"AAIA,OAAO,KAAK,EAAE,SAAS,EAAE,QAAQ,EAAE,KAAK,EAAE,OAAO,EAAE,MAAM,aAAa,CAAC;AAuBvE,eAAO,MAAM,OAAO,EAAE,OAkDrB,CAAC;AAEF,eAAO,MAAM,QAAQ,EAAE,QAStB,CAAC;AAEF,eAAO,MAAM,SAAS,EAAE,SAavB,CAAC;AAEF,eAAO,MAAM,SAAS,EAAE,KAA0D,CAAC"}
