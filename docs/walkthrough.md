@@ -1,5 +1,11 @@
 # Walkthrough — dlna.js
 
+## 2026-12-14
+
+### SSDP listener startup in 0.4.1
+
+- Bind the IPv4 SSDP listener explicitly to `0.0.0.0`. This keeps it on all IPv4 interfaces and lets the bind callback run in scriptc 0.5.2.
+
 ## 2026-12-10
 
 ### SSDP target search in 0.4.0
