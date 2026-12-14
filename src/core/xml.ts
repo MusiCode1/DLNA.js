@@ -45,6 +45,7 @@ function tagEnd(xml: string, from: number): number {
 export function parseXml(xml: string): XmlNode | null {
   const document: XmlNode = { name: '', attrs: {}, children: [], text: '' };
   const stack: XmlNode[] = [document];
+  let root: XmlNode | null = null;
   let at = 0;
 
   while (at < xml.length) {
@@ -87,10 +88,11 @@ export function parseXml(xml: string): XmlNode | null {
         if (!match[1]!.startsWith('xmlns')) node.attrs[local(match[1]!)] = unescapeXml(match[2] ?? match[3] ?? '');
       }
       top.children.push(node);
+      if (top === document && root === null) root = node;
       if (!closed) stack.push(node);
     }
   }
-  return document.children[0] ?? null;
+  return root;
 }
 
 export const child = (node: XmlNode | null | undefined, name: string) => node?.children.find((item) => item.name === name);
