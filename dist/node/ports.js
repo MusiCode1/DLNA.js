@@ -46,7 +46,7 @@ export const nodeUdp = {
         // Announcements arrive on the shared SSDP port. Searching works without it.
         let listener = createSocket({ type: 'udp4', reuseAddr: true });
         try {
-            await bind(listener, SSDP_PORT);
+            await bind(listener, SSDP_PORT, '0.0.0.0');
             for (const address of addresses) {
                 try {
                     listener.addMembership(SSDP_ADDRESS, address);
