@@ -37,6 +37,7 @@ function tagEnd(xml, from) {
 export function parseXml(xml) {
     const document = { name: '', attrs: {}, children: [], text: '' };
     const stack = [document];
+    let root = null;
     let at = 0;
     while (at < xml.length) {
         const top = stack[stack.length - 1];
@@ -86,11 +87,13 @@ export function parseXml(xml) {
                     node.attrs[local(match[1])] = unescapeXml(match[2] ?? match[3] ?? '');
             }
             top.children.push(node);
+            if (top === document && root === null)
+                root = node;
             if (!closed)
                 stack.push(node);
         }
     }
-    return document.children[0] ?? null;
+    return root;
 }
 export const child = (node, name) => node?.children.find((item) => item.name === name);
 export const childrenOf = (node, name) => node?.children.filter((item) => item.name === name) ?? [];
